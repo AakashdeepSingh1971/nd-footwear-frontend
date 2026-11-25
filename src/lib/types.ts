@@ -1,0 +1,115 @@
+// Shapes returned by the backend's /public and /auth endpoints.
+
+export type Media = { type: "image" | "video"; url: string };
+
+export type Size = {
+  size: string;
+  in_stock: boolean;
+  price: number;
+  mrp: number | null;
+  sku: string;
+};
+
+export type Colour = {
+  id: string; // "<group>--<colour>", also the id of that colour's card
+  color: string;
+  media: Media[];
+  sizes: Size[];
+  in_stock: boolean;
+  price_min: number | null;
+  price_max: number | null;
+  mrp_max: number | null;
+};
+
+type ProductBase = {
+  id: string;
+  name: string;
+  brand: string;
+  article: string;
+  category: string;
+  tags: string[];
+  in_stock: boolean;
+  price_min: number | null;
+  price_max: number | null;
+  mrp_max: number | null;
+  is_new_arrival: boolean;
+  is_top_selling: boolean;
+};
+
+// One card per colour. colors[0] is the card's own colour, then the article's other colours.
+export type ProductCard = ProductBase & {
+  group_id: string;
+  colors: { id: string; color: string; image: string | null; in_stock: boolean }[];
+};
+
+// The whole article (all colours); selected_color is the colour that was opened.
+export type ProductDetail = ProductBase & { colors: Colour[]; selected_color: string };
+
+export type ProductList = {
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+  items: ProductCard[];
+};
+
+export type Filters = {
+  categories: string[];
+  tags: string[];
+  sizes: string[];
+  price: { min: number; max: number } | null;
+};
+
+export type Store = {
+  name: string;
+  map_url: string;
+  lat: number;
+  lng: number;
+  hours: string | null;
+};
+
+export type StoreInfo = {
+  name: string;
+  whatsapp: string;
+  stores: Store[];
+  delivery: string;
+};
+
+export type Address = {
+  line1: string;
+  line2?: string;
+  landmark?: string;
+  city: string;
+  pincode: string;
+};
+
+export type User = {
+  email: string;
+  name: string;
+  phone: string;
+  address: Address | null;
+  is_admin: boolean;
+};
+
+export type OrderItem = {
+  footwear_id: string;
+  group_id: string;
+  name: string;
+  color: string;
+  size: string;
+  quantity: number;
+  price: number;
+  mrp?: number;
+  image?: string;
+};
+
+export type Order = {
+  order_no: string;
+  status: "NEW" | "CONFIRMED" | "DELIVERED" | "CANCELLED";
+  items: OrderItem[];
+  total: number;
+  customer: { name: string; phone: string; email?: string };
+  address: Address;
+  note?: string;
+  createdAt: string;
+};

@@ -1,0 +1,330 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { api, ApiError } from "@/lib/api";
+import type { Order, ProductDetail } from "@/lib/types";
+import { rupees } from "@/lib/format";
+import { CartItem, removeFromCart, replaceCart, setQuantity, useCart, useUser, MAX_QTY } from "@/lib/store";
+import { ShoePlaceholder } from "@/components/Logo";
+
+type Placed = { order: Order; whatsapp_url: string };
+
+export function CartView() {
+  const cart = useCart();
+  const [placed, setPlaced] = useState<Placed | null>(null);
+  const [unavailable, setUnavailable] = useState<Set<string>>(new Set());
+  useRefreshPrices(cart, setUnavailable);
+
+  if (placed) return <Success placed={placed} />;
+
+  if (cart.length === 0) {
+    return (
+      <div className="empty section">
+        <h1>Your cart is empty</h1>
+        <p>Pick a pair you like and it will show up here.</p>
+        <Link href="/shop/" className="btn btn-gold">
+          Shop footwear
+        </Link>
+      </div>
+    );
+  }
+
+  const total = cart.reduce((n, i) => n + i.price * i.quantity, 0);
+  const pairs = cart.reduce((n, i) => n + i.quantity, 0);
+
+  return (
+    <div className="cart-layout">
+      <section>
+        <h1 style={{ marginBottom: 16 }}>Your cart</h1>
+        <div className="cart-items">
+          {cart.map((item) => {
+            const key = `${item.sku}|${item.size}`;
+            const gone = unavailable.has(key);
+            return (
+              <div key={key} className={`cart-item${gone ? " unavailable" : ""}`}>
+                <Link href={`/product/?id=${encodeURIComponent(item.group_id)}`} className="thumb-img">
+                  {item.image ? <img src={item.image} alt={item.name} /> : <ShoePlaceholder />}
+                </Link>
+                <div>
+                  <h3>{item.name}</h3>
+                  <div className="meta">
+                    {item.color} · Size {item.size} · {rupees(item.price)} each
+                  </div>
+                  {gone && <div className="out-flag" style={{ fontSize: ".85rem" }}>No longer in stock. Please remove it.</div>}
+                </div>
+                <div className="right">
+                  <div className="qty">
+                    <button type="button" aria-label="Fewer" onClick={() => setQuantity(item.sku, item.size, item.quantity - 1)}>
+                      −
+                    </button>
+                    <span>{item.quantity}</span>
+                    <button
+                      type="button"
+                      aria-label="More"
+                      disabled={item.quantity >= MAX_QTY}
+                      onClick={() => setQuantity(item.sku, item.size, item.quantity + 1)}
+                    >
+                      +
+                    </button>
+                  </div>
+                  <b style={{ fontVariantNumeric: "tabular-nums" }}>{rupees(item.price * item.quantity)}</b>
+                  <button type="button" className="link-btn" onClick={() => removeFromCart(item.sku, item.size)}>
+                    Remove
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      <Checkout
+        cart={cart}
+        total={total}
+        pairs={pairs}
+        blocked={unavailable.size > 0}
+        onPlaced={(p) => {
+          replaceCart([]);
+          setPlaced(p);
+          window.scrollTo({ top: 0 });
+        }}
+        onUnavailable={(keys) => setUnavailable(new Set(keys))}
+      />
+    </div>
+  );
+}
+
+// Re-checks prices and stock for items in the cart, since they may have changed.
+function useRefreshPrices(cart: CartItem[], setUnavailable: (s: Set<string>) => void) {
+  const groupIds = [...new Set(cart.map((i) => i.group_id))].sort().join(",");
+  useEffect(() => {
+    if (!groupIds) return;
+    let cancelled = false;
+    Promise.all(
+      groupIds.split(",").map((id) =>
+        api<{ product: ProductDetail }>(`/public/products/${encodeURIComponent(id)}`).then(
+          (r) => r.product,
+          () => null
+        )
+      )
+    ).then((products) => {
+      if (cancelled) return;
+      const sizes = new Map<string, { price: number; mrp: number | null; in_stock: boolean }>();
+      for (const p of products) {
+        if (!p) continue;
+        for (const c of p.colors) for (const s of c.sizes) sizes.set(`${s.sku}|${s.size}`, s);
+      }
+      const gone = new Set<string>();
+      let changed = false;
+      const current = cart;
+      const next = current.map((item) => {
+        const live = sizes.get(`${item.sku}|${item.size}`);
+        if (!live || !live.in_stock) {
+          gone.add(`${item.sku}|${item.size}`);
+          return item;
+        }
+        if (live.price !== item.price || live.mrp !== item.mrp) {
+          changed = true;
+          return { ...item, price: live.price, mrp: live.mrp };
+        }
+        return item;
+      });
+      if (changed) replaceCart(next);
+      setUnavailable(gone);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Only re-check when the set of products changes, not on quantity edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groupIds]);
+}
+
+function Checkout({
+  cart,
+  total,
+  pairs,
+  blocked,
+  onPlaced,
+  onUnavailable,
+}: {
+  cart: CartItem[];
+  total: number;
+  pairs: number;
+  blocked: boolean;
+  onPlaced: (p: Placed) => void;
+  onUnavailable: (keys: string[]) => void;
+}) {
+  const user = useUser();
+  const [form, setForm] = useState(() => ({
+    name: user?.name || "",
+    phone: user?.phone || "",
+    line1: user?.address?.line1 || "",
+    line2: user?.address?.line2 || "",
+    landmark: user?.address?.landmark || "",
+    city: user?.address?.city || "Gurugram",
+    pincode: user?.address?.pincode || "",
+    note: "",
+    website: "",
+  }));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await api<Placed>("/public/orders", {
+        method: "POST",
+        auth: true,
+        body: {
+          name: form.name,
+          phone: form.phone,
+          address: { line1: form.line1, line2: form.line2, landmark: form.landmark, city: form.city, pincode: form.pincode },
+          note: form.note,
+          website: form.website,
+          items: cart.map((i) => ({ sku: i.sku, size: i.size, quantity: i.quantity })),
+        },
+      });
+      onPlaced(res);
+    } catch (err) {
+      const apiErr = err as ApiError;
+      if (apiErr.status === 409 && Array.isArray(apiErr.data.unavailable)) {
+        onUnavailable(apiErr.data.unavailable as string[]);
+      }
+      setError(apiErr.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <aside className="panel">
+      <h2>Delivery details</h2>
+      {!user && (
+        <p className="muted" style={{ fontSize: ".9rem" }}>
+          No account needed. <Link href="/login/?next=/cart/">Log in</Link> to save your address and see past orders.
+        </p>
+      )}
+      <form className="form" onSubmit={submit} noValidate={false}>
+        <div className="field">
+          <label htmlFor="name">Full name</label>
+          <input id="name" required minLength={2} maxLength={60} autoComplete="name" value={form.name} onChange={set("name")} />
+        </div>
+        <div className="field">
+          <label htmlFor="phone">Mobile number</label>
+          <input
+            id="phone"
+            required
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="10-digit mobile"
+            pattern="[0-9+ ]{10,14}"
+            value={form.phone}
+            onChange={set("phone")}
+          />
+          <span className="hint">We&apos;ll call or WhatsApp you on this number to confirm.</span>
+        </div>
+        <div className="field">
+          <label htmlFor="line1">House no., street, area</label>
+          <input id="line1" required maxLength={150} autoComplete="address-line1" value={form.line1} onChange={set("line1")} />
+        </div>
+        <div className="field">
+          <label htmlFor="landmark">Landmark (optional)</label>
+          <input id="landmark" maxLength={100} value={form.landmark} onChange={set("landmark")} />
+        </div>
+        <div className="form-row">
+          <div className="field">
+            <label htmlFor="city">City</label>
+            <input id="city" required maxLength={60} autoComplete="address-level2" value={form.city} onChange={set("city")} />
+          </div>
+          <div className="field">
+            <label htmlFor="pincode">Pincode</label>
+            <input
+              id="pincode"
+              required
+              inputMode="numeric"
+              pattern="[1-9][0-9]{5}"
+              maxLength={6}
+              autoComplete="postal-code"
+              value={form.pincode}
+              onChange={set("pincode")}
+            />
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="note">Note for us (optional)</label>
+          <textarea id="note" rows={2} maxLength={300} value={form.note} onChange={set("note")} placeholder="e.g. call before delivery" />
+        </div>
+        <div className="hp" aria-hidden="true">
+          <label htmlFor="website">Leave this empty</label>
+          <input id="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
+        </div>
+
+        <div className="totals">
+          <div>
+            <span>
+              {pairs} {pairs === 1 ? "pair" : "pairs"}
+            </span>
+            <span>{rupees(total)}</span>
+          </div>
+          <div className="muted" style={{ fontSize: ".85rem" }}>
+            <span>Delivery</span>
+            <span>Confirmed on call</span>
+          </div>
+          <div className="grand">
+            <span>Total</span>
+            <span>{rupees(total)}</span>
+          </div>
+        </div>
+
+        {error && <p className="notice" role="alert">{error}</p>}
+        <button type="submit" className="btn btn-wa btn-block" disabled={busy || blocked}>
+          {busy ? "Placing order…" : "Place order"}
+        </button>
+        <p className="muted" style={{ fontSize: ".82rem", textAlign: "center" }}>
+          No payment now. We confirm your order, then you pay by UPI or cash.
+        </p>
+      </form>
+    </aside>
+  );
+}
+
+function Success({ placed }: { placed: Placed }) {
+  const { order, whatsapp_url } = placed;
+  return (
+    <div className="success">
+      <div className="eyebrow">Order placed</div>
+      <div className="order-no">{order.order_no}</div>
+      <h1 style={{ fontSize: "clamp(1.6rem,4vw,2.2rem)" }}>One last step: send it to us on WhatsApp</h1>
+      <p className="muted" style={{ maxWidth: "48ch" }}>
+        Tap the button below. WhatsApp opens with your order already written. Just press send, and we&apos;ll confirm
+        availability, delivery and payment with you.
+      </p>
+      <a href={whatsapp_url} target="_blank" rel="noopener noreferrer" className="btn btn-wa" style={{ fontSize: "1.05rem", padding: "14px 28px" }}>
+        Send order on WhatsApp
+      </a>
+      <div className="panel" style={{ width: "100%", textAlign: "left" }}>
+        {order.items.map((it) => (
+          <div key={`${it.footwear_id}|${it.size}`} style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+            <span>
+              {it.name} · {it.color} · Size {it.size} × {it.quantity}
+            </span>
+            <span style={{ fontVariantNumeric: "tabular-nums" }}>{rupees(it.price * it.quantity)}</span>
+          </div>
+        ))}
+        <div className="totals">
+          <div className="grand">
+            <span>Total</span>
+            <span>{rupees(order.total)}</span>
+          </div>
+        </div>
+      </div>
+      <Link href="/shop/" className="link-btn">
+        Continue shopping
+      </Link>
+    </div>
+  );
+}

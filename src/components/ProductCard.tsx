@@ -1,0 +1,64 @@
+import Link from "next/link";
+import type { ProductCard as Card } from "@/lib/types";
+import { percentOff, priceLabel, rupees } from "@/lib/format";
+import { ShoePlaceholder } from "./Logo";
+
+export function ProductCard({ product }: { product: Card }) {
+  const own = product.colors[0];
+  const image = own?.image || null;
+  const more = product.colors.length - 1;
+  const off = percentOff(product.price_min, product.mrp_max);
+  const href = `/product/?id=${encodeURIComponent(product.id)}`;
+  return (
+    <article className={`card${product.in_stock ? "" : " card-out"}`}>
+      <Link href={href} className="card-photo" aria-label={product.name}>
+        {image ? <img src={image} alt={`${product.name} in ${own?.color}`} loading="lazy" /> : <ShoePlaceholder />}
+        {product.tags.length > 0 && (
+          <span className="card-tags">
+            {product.tags.slice(0, 2).map((t) => (
+              <span key={t} className={`tag${t === "New arrival" || t === "Top selling" ? " tag-auto" : ""}`}>
+                {t}
+              </span>
+            ))}
+          </span>
+        )}
+      </Link>
+      <div className="card-body">
+        <Link href={href} className="card-title">
+          {product.name}
+        </Link>
+        <div className="card-sub">{product.category}</div>
+        <div className="price">
+          <b>{priceLabel(product.price_min, product.price_max)}</b>
+          {product.mrp_max && product.price_min !== null && product.mrp_max > product.price_min && (
+            <s>MRP {rupees(product.mrp_max)}</s>
+          )}
+          {off && <em>{off}% off</em>}
+        </div>
+        <div className="card-foot">
+          <span className="swatch-count">
+            {own?.color}
+            {more > 0 && ` · +${more} more colour${more > 1 ? "s" : ""}`}
+          </span>
+          {!product.in_stock && <span className="out-flag">Out of stock</span>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
+  return (
+    <div className="grid" aria-busy="true" aria-label="Loading products">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="card skeleton">
+          <div className="card-photo" />
+          <div className="card-body">
+            <span className="sk-line" />
+            <span className="sk-line short" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
