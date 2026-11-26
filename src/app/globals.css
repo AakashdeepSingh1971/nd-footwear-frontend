@@ -123,7 +123,7 @@ p { margin: 0; }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; position: relative; display: flex; flex-direction: column; }
 .card-photo { position: relative; aspect-ratio: 1 / 1; background: #f1ece1; display: grid; place-items: center; overflow: hidden; }
 .card-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .card:hover .card-photo img { transform: scale(1.03); }
@@ -133,6 +133,8 @@ p { margin: 0; }
 .tag-auto { background: rgba(13,12,10,.85); color: #ecd28f; }
 .card-body { padding: 12px 14px 14px; display: grid; gap: 4px; flex: 1; align-content: start; }
 .card-title { font-family: var(--display); font-size: 1.25rem; font-weight: 600; line-height: 1.15; text-decoration: none; }
+/* The title link covers the whole card, so a click anywhere opens the product. */
+.card-title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .card-sub { color: var(--muted); font-size: .82rem; }
 .card-foot { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); margin-top: 2px; flex-wrap: wrap; }
 .out-flag { color: var(--sold); font-weight: 500; }

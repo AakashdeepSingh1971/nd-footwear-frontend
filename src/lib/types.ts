@@ -18,7 +18,9 @@ export type Colour = {
   in_stock: boolean;
   price_min: number | null;
   price_max: number | null;
+  mrp_min: number | null;
   mrp_max: number | null;
+  price_min_mrp: number | null; // MRP of the cheapest size range
 };
 
 type ProductBase = {
@@ -31,7 +33,9 @@ type ProductBase = {
   in_stock: boolean;
   price_min: number | null;
   price_max: number | null;
+  mrp_min: number | null;
   mrp_max: number | null;
+  price_min_mrp: number | null; // MRP of the cheapest size range
   is_new_arrival: boolean;
   is_top_selling: boolean;
 };

@@ -49,7 +49,8 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
   const shown = media[Math.min(mediaIndex, media.length - 1)];
   const selected = colour.sizes.find((s) => s.size === size && s.in_stock) || null;
   const price = selected ? selected.price : colour.price_min;
-  const mrp = selected ? selected.mrp : colour.mrp_max;
+  // No size chosen: the cheapest size range's price and its own MRP.
+  const mrp = selected ? selected.mrp : colour.price_min_mrp;
   const off = percentOff(price, mrp);
 
   useEffect(() => {
@@ -142,7 +143,9 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
           </div>
           <div className="price">
             <b>{selected ? rupees(selected.price) : priceLabel(colour.price_min, colour.price_max)}</b>
-            {mrp && price !== null && mrp > price && <s>MRP {rupees(mrp)}</s>}
+            {mrp && price !== null && mrp > price && (
+              <s>MRP {selected ? rupees(mrp) : priceLabel(colour.mrp_min, colour.mrp_max)}</s>
+            )}
             {off && <em>{off}% off</em>}
           </div>
 

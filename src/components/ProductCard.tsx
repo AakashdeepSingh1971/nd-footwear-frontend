@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type { ProductCard as Card } from "@/lib/types";
-import { percentOff, priceLabel, rupees } from "@/lib/format";
+import { percentOff, priceLabel } from "@/lib/format";
 import { ShoePlaceholder } from "./Logo";
 
 export function ProductCard({ product }: { product: Card }) {
   const own = product.colors[0];
   const image = own?.image || null;
   const more = product.colors.length - 1;
-  const off = percentOff(product.price_min, product.mrp_max);
+  // Discount of the cheapest size range, against that range's own MRP.
+  const off = percentOff(product.price_min, product.price_min_mrp);
   const href = `/product/?id=${encodeURIComponent(product.id)}`;
   return (
     <article className={`card${product.in_stock ? "" : " card-out"}`}>
@@ -30,8 +31,8 @@ export function ProductCard({ product }: { product: Card }) {
         <div className="card-sub">{product.category}</div>
         <div className="price">
           <b>{priceLabel(product.price_min, product.price_max)}</b>
-          {product.mrp_max && product.price_min !== null && product.mrp_max > product.price_min && (
-            <s>MRP {rupees(product.mrp_max)}</s>
+          {product.price_min !== null && (product.price_min_mrp ?? 0) > product.price_min && (
+            <s>MRP {priceLabel(product.mrp_min, product.mrp_max)}</s>
           )}
           {off && <em>{off}% off</em>}
         </div>
