@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -17,6 +18,8 @@ const body = Jost({
 });
 
 export const metadata: Metadata = {
+  // Makes page links and preview images full addresses (for Google and link previews).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL as string),
   title: {
     default: "N.D. Footwear | Comfortable footwear in Gurugram",
     template: "%s | N.D. Footwear",
@@ -36,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main>{children}</main>
         <Footer />
+        <WhatsAppButton />
       </body>
     </html>
   );

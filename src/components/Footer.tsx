@@ -4,6 +4,8 @@ import { useApi } from "@/lib/useApi";
 import type { StoreInfo } from "@/lib/types";
 import { Logo } from "./Logo";
 
+const INSTAGRAM = "https://www.instagram.com/nd.footwear/";
+
 export function Footer() {
   const { data } = useApi<StoreInfo>("/public/store");
   const phone = data ? data.whatsapp.replace(/^91/, "") : "";
@@ -13,6 +15,14 @@ export function Footer() {
         <div className="footer-brand">
           <Logo tone="gold" height={30} />
           <p>Comfortable footwear for the whole family, from our two stores in Gurugram.</p>
+          <a className="insta-link" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            Follow us on Instagram @nd.footwear
+          </a>
         </div>
         <div>
           <h3>Visit us</h3>
@@ -36,6 +46,14 @@ export function Footer() {
                 </a>
               </li>
             )}
+            <li>
+              <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+            </li>
+            <li>
+              <Link href="/size-guide/">Kids&apos; size guide</Link>
+            </li>
             <li>
               <Link href="/stores/">Delivery &amp; timings</Link>
             </li>

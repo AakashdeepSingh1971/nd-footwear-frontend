@@ -3,22 +3,86 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApi } from "@/lib/useApi";
-import type { ProductDetail, StoreInfo } from "@/lib/types";
+import type { Colour, ProductDetail, Size, StoreInfo } from "@/lib/types";
 import { percentOff, priceLabel, rupees, waLink } from "@/lib/format";
 import { addToCart, MAX_QTY } from "@/lib/store";
 import { ShoePlaceholder } from "@/components/Logo";
+import { categoryPath, productPath } from "@/lib/urls";
+import { productTitle } from "@/lib/seo";
 
+/** A product's own page (/category/product/): shows the built copy at once, then live prices and stock. */
+export function ProductLive({ initial }: { initial: ProductDetail }) {
+  const { data, error } = useApi<{ product: ProductDetail }>(`/public/products/${encodeURIComponent(initial.selected_color)}`);
+  const { data: store } = useApi<StoreInfo>("/public/store");
+  if (error) return <NotFound message={error} />;
+  const product = data?.product ?? initial;
+  return <Picker key={`${product.id}|${product.selected_color}`} product={product} whatsapp={store?.whatsapp || null} />;
+}
+
+/**
+ * The old /product/?id= page. Still used for products added after the last build
+ * and for links shared earlier; moves to the product's own page when it exists.
+ */
 export function ProductView() {
   const id = useSearchParams().get("id");
+  const router = useRouter();
   const { data, error, loading } = useApi<{ product: ProductDetail }>(id ? `/public/products/${encodeURIComponent(id)}` : null);
   const { data: store } = useApi<StoreInfo>("/public/store");
+
+  const product = data?.product;
+  const colour = product?.colors.find((c) => c.id === product.selected_color);
+  const ownPage = product && colour?.slug ? productPath({ category: product.category, slug: colour.slug, id: colour.id }) : null;
+  useEffect(() => {
+    if (!ownPage || ownPage.startsWith("/product/")) return;
+    let cancelled = false;
+    // Only move if that page was built (a brand-new product has none until the next build).
+    fetch(ownPage, { method: "HEAD" })
+      .then((r) => r.ok && !cancelled && router.replace(ownPage))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [ownPage, router]);
 
   if (!id) return <NotFound />;
   if (loading) return <p className="section muted">Loading…</p>;
   if (error) return <NotFound message={error} />;
-  if (!data) return null;
+  if (!product) return null;
   // Remount the picker when the product changes so selections reset.
-  return <Picker key={`${data.product.id}|${data.product.selected_color}`} product={data.product} whatsapp={store?.whatsapp || null} />;
+  return <Picker key={`${product.id}|${product.selected_color}`} product={product} whatsapp={store?.whatsapp || null} />;
+}
+
+// Children's footwear: which sizes suit which age, or the age for the chosen size.
+function AgeGuide({ colour, selected }: { colour: Colour; selected: Size | null }) {
+  if (!colour.age_groups?.length) return null; // older backend: no age data
+  const label = new Map(colour.age_groups.map((a) => [a.id, a.label]));
+  if (selected) {
+    if (!selected.ages?.length) return null;
+    return (
+      <p className="age-guide">
+        Size {selected.size} fits about <b>{selected.ages.map((id) => label.get(id)).join(" or ")}</b>.{" "}
+        <Link href="/size-guide/">Size guide</Link>
+      </p>
+    );
+  }
+  return (
+    <div className="age-guide">
+      <span>Age guide</span>
+      <ul>
+        {colour.age_groups.map((a) => {
+          const sizes = colour.sizes.filter((s) => s.in_stock && s.ages?.includes(a.id)).map((s) => s.size);
+          if (!sizes.length) return null;
+          const range = sizes.length > 1 ? `sizes ${sizes[0]} – ${sizes[sizes.length - 1]}` : `size ${sizes[0]}`;
+          return (
+            <li key={a.id}>
+              <b>{a.label}</b>: {range}
+            </li>
+          );
+        })}
+      </ul>
+      <Link href="/size-guide/">Not sure of the size?</Link>
+    </div>
+  );
 }
 
 function NotFound({ message }: { message?: string }) {
@@ -54,38 +118,38 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
   const off = percentOff(price, mrp);
 
   useEffect(() => {
-    document.title = `${product.name} | N.D. Footwear`;
-  }, [product.name]);
+    document.title = `${productTitle(product, colour.color)} | N.D. Footwear`;
+  }, [product, colour.color]);
 
   function chooseColour(i: number) {
     setColourIndex(i);
     // Keep the link pointing at the chosen colour, so it can be shared.
-    window.history.replaceState(null, "", `/product/?id=${encodeURIComponent(product.colors[i].id)}`);
+    const c = product.colors[i];
+    window.history.replaceState(null, "", productPath({ category: product.category, slug: c.slug, id: c.id }));
     setMediaIndex(0);
     setSize(null);
     setAdded(false);
   }
 
   function add(goToCart: boolean) {
-    if (!selected) return;
+    // No size picked yet: add it anyway; the size is chosen in the cart before ordering.
+    if (colour.price_min === null) return;
     addToCart({
-      sku: selected.sku,
-      size: selected.size,
+      sku: selected ? selected.sku : "",
+      size: selected ? selected.size : "",
       quantity: qty,
       group_id: colour.id, // links the cart line back to this colour
       name: product.name,
       color: colour.color,
-      price: selected.price,
-      mrp: selected.mrp,
+      price: selected ? selected.price : colour.price_min,
+      mrp: selected ? selected.mrp : colour.price_min_mrp,
       image: media.find((m) => m.type === "image")?.url || null,
     });
     if (goToCart) router.push("/cart/");
     else setAdded(true);
   }
 
-  const askText = `Hi, I'm interested in ${product.name} (${colour.color})${size ? `, size ${size}` : ""}. ${
-    typeof window !== "undefined" ? window.location.href : ""
-  }`;
+  const askText = `Hi, I'm interested in ${product.name} (${colour.color})${size ? `, size ${size}` : ""}.`;
 
   return (
     <>
@@ -94,7 +158,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
         {product.category && (
           <>
             {" / "}
-            <Link href={`/shop/?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
+            <Link href={categoryPath(product.category)}>{product.category}</Link>
           </>
         )}
       </div>
@@ -197,6 +261,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
                 </button>
               ))}
             </div>
+            <AgeGuide colour={colour} selected={selected} />
           </div>
 
           {colour.in_stock ? (
@@ -214,14 +279,18 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
                 </div>
               </div>
               <div className="buy">
-                <button type="button" className="btn" disabled={!selected} onClick={() => add(false)}>
+                <button type="button" className="btn" onClick={() => add(false)}>
                   {added ? "Added ✓" : "Add to cart"}
                 </button>
-                <button type="button" className="btn btn-gold" disabled={!selected} onClick={() => add(true)}>
+                <button type="button" className="btn btn-gold" onClick={() => add(true)}>
                   Buy now
                 </button>
               </div>
-              {!selected && <p className="muted" style={{ fontSize: ".85rem" }}>Choose a size to continue.</p>}
+              {!selected && (
+                <p className="muted" style={{ fontSize: ".85rem" }}>
+                  Pick your size now, or choose it in the cart before ordering.
+                </p>
+              )}
               {added && (
                 <p className="notice notice-ok">
                   Added to your cart. <Link href="/cart/">Go to cart →</Link>
@@ -233,7 +302,14 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
           )}
 
           {whatsapp && (
-            <a className="btn btn-wa" href={waLink(whatsapp, askText)} target="_blank" rel="noopener noreferrer">
+            <a
+              className="btn btn-wa"
+              href={waLink(whatsapp, askText)}
+              // Add this page's address when tapped (it is only known in the browser).
+              onClick={(e) => (e.currentTarget.href = waLink(whatsapp, `${askText} ${window.location.href}`))}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Ask about this on WhatsApp
             </a>
           )}

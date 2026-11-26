@@ -125,19 +125,32 @@ p { margin: 0; }
 @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; position: relative; display: flex; flex-direction: column; }
 .card-photo { position: relative; aspect-ratio: 1 / 1; background: #f1ece1; display: grid; place-items: center; overflow: hidden; }
-.card-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+/* Pinned to the square so tall photos cannot overflow; cropped evenly around the centre. */
+.card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .3s; }
 .card:hover .card-photo img { transform: scale(1.03); }
 .card-out .card-photo img, .card-out .shoe-placeholder { filter: grayscale(.85); opacity: .7; }
 .card-tags { position: absolute; top: 8px; left: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
 .tag { font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; background: rgba(255,255,255,.92); color: #5d4a1e; font-weight: 500; }
 .tag-auto { background: rgba(13,12,10,.85); color: #ecd28f; }
-.card-body { padding: 12px 14px 14px; display: grid; gap: 4px; flex: 1; align-content: start; }
+.card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .card-title { font-family: var(--display); font-size: 1.25rem; font-weight: 600; line-height: 1.15; text-decoration: none; }
 /* The title link covers the whole card, so a click anywhere opens the product. */
 .card-title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .card-sub { color: var(--muted); font-size: .82rem; }
-.card-foot { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); margin-top: 2px; flex-wrap: wrap; }
+.card-foot { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); margin: 2px 0 10px; flex-wrap: wrap; }
 .out-flag { color: var(--sold); font-weight: 500; }
+/* Sits above the whole-card link so it adds to cart instead of opening the product. */
+.card-add { position: relative; z-index: 2; margin-top: auto; /* pinned to the card bottom */ padding: 8px 12px; font-size: .85rem; width: 100%; }
+/* Cart: size picker on each line; lines without a size are highlighted. */
+.size-pick { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .85rem; color: var(--muted); }
+.size-pick select { padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg); min-width: 110px; }
+.needs-size .size-pick select { border-color: var(--sold); }
+/* Age guide under the sizes (children's footwear). */
+.age-guide { margin-top: 10px; font-size: .88rem; color: var(--muted); }
+.age-guide > span { display: block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+.age-guide ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.age-guide b { color: var(--fg); font-weight: 500; }
+.card-age { font-size: .8rem; color: var(--gold-deep); }
 .price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .price b { font-weight: 600; font-size: 1.05rem; }
 .price s { color: var(--muted); font-size: .82rem; }
@@ -157,6 +170,26 @@ p { margin: 0; }
 .filter-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .size-chip { min-width: 40px; text-align: center; }
 .shop-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+/* Age choice for children's categories: above the products so it's seen without opening Filters. */
+.age-bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 18px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.age-bar > span { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.clear-filters { border-color: var(--sold); color: var(--sold); padding: 8px 14px; }
+.clear-filters:hover { background: var(--sold); border-color: var(--sold); color: #fff; }
+.age-help { margin-left: auto; font-size: .9rem; color: var(--gold-deep); }
+.age-guide a { color: var(--gold-deep); }
+/* Floating WhatsApp button, bottom right on every page except the cart. */
+.wa-float { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #25d366; color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .22); }
+.wa-float:hover { background: var(--wa); }
+/* Kids' size guide page */
+.guide { max-width: 760px; }
+.guide h2 { margin: 32px 0 12px; }
+.guide .lead { max-width: 60ch; }
+.guide-table { display: grid; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); margin-bottom: 8px; }
+.guide-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.guide-row:first-child { border-top: 0; }
+.guide-head { background: var(--gold-soft); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.guide-steps { padding-left: 20px; display: grid; gap: 8px; margin: 0 0 28px; }
+.category-intro { max-width: 70ch; margin: 6px 0 18px; }
 .shop-top select { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .filter-toggle { display: none; }
 @media (max-width: 860px) {
@@ -174,8 +207,9 @@ p { margin: 0; }
 .product { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; padding-block: 32px; }
 @media (max-width: 860px) { .product { grid-template-columns: 1fr; gap: 20px; padding-block: 16px; } }
 .gallery { display: grid; gap: 10px; }
-.gallery-main { aspect-ratio: 1 / 1; background: #f1ece1; border-radius: var(--radius); overflow: hidden; display: grid; place-items: center; border: 1px solid var(--line); }
-.gallery-main img, .gallery-main video { width: 100%; height: 100%; object-fit: cover; }
+.gallery-main { position: relative; aspect-ratio: 1 / 1; background: #f1ece1; border-radius: var(--radius); overflow: hidden; display: grid; place-items: center; border: 1px solid var(--line); }
+/* Detail view: the whole photo, centred, never cropped. */
+.gallery-main img, .gallery-main video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .thumbs { display: flex; gap: 8px; overflow-x: auto; }
 .thumb { width: 72px; height: 72px; flex-shrink: 0; border: 2px solid transparent; border-radius: 4px; overflow: hidden; padding: 0; background: #f1ece1; cursor: pointer; }
 .thumb[aria-pressed="true"] { border-color: var(--gold-deep); }
@@ -263,6 +297,7 @@ p { margin: 0; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; padding-block: 40px 24px; }
 @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; gap: 24px; } }
 .footer-brand p { margin-top: 12px; max-width: 36ch; font-size: .9rem; }
+.insta-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: .9rem; }
 .site-footer h3 { font-family: var(--body); color: #efe6cf; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; margin-bottom: 10px; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .92rem; }
 .site-footer a { text-decoration: none; color: #e4d6b0; }

@@ -45,17 +45,25 @@ function createStore<T>(key: string, empty: T) {
 }
 
 // ---- Cart ----
+// A line may be added without a size (from a product card, or before picking one);
+// then sku and size are "" and price is the colour's lowest price. The size is
+// chosen in the cart, and an order can only be placed once every line has one.
 export type CartItem = {
   sku: string;
   size: string;
   quantity: number;
-  group_id: string;
+  group_id: string; // the colour's id ("group--colour")
   name: string;
   color: string;
   price: number;
   mrp: number | null;
   image: string | null;
 };
+
+/** Identifies a cart line: size range + size, or the colour while no size is chosen. */
+export function lineKey(item: Pick<CartItem, "sku" | "size" | "group_id">): string {
+  return item.size ? `${item.sku}|${item.size}` : `${item.group_id}|`;
+}
 
 const EMPTY_CART: CartItem[] = [];
 export const cartStore = createStore<CartItem[]>("nd_cart", EMPTY_CART);
@@ -67,7 +75,8 @@ export function useCart(): CartItem[] {
 
 export function addToCart(item: CartItem) {
   const items = cartStore.get();
-  const i = items.findIndex((x) => x.sku === item.sku && x.size === item.size);
+  const key = lineKey(item);
+  const i = items.findIndex((x) => lineKey(x) === key);
   if (i >= 0) {
     const next = [...items];
     next[i] = { ...item, quantity: Math.min(next[i].quantity + item.quantity, MAX_QTY) };
@@ -77,15 +86,31 @@ export function addToCart(item: CartItem) {
   }
 }
 
-export function setQuantity(sku: string, size: string, quantity: number) {
+export function setQuantity(key: string, quantity: number) {
   const next = cartStore
     .get()
-    .map((x) => (x.sku === sku && x.size === size ? { ...x, quantity: Math.min(Math.max(quantity, 1), MAX_QTY) } : x));
+    .map((x) => (lineKey(x) === key ? { ...x, quantity: Math.min(Math.max(quantity, 1), MAX_QTY) } : x));
   cartStore.set(next);
 }
 
-export function removeFromCart(sku: string, size: string) {
-  cartStore.set(cartStore.get().filter((x) => !(x.sku === sku && x.size === size)));
+export function removeFromCart(key: string) {
+  cartStore.set(cartStore.get().filter((x) => lineKey(x) !== key));
+}
+
+/** Sets or changes a line's size. If that size is already in the cart, the two lines are merged. */
+export function chooseSize(key: string, size: { sku: string; size: string; price: number; mrp: number | null }) {
+  const items = cartStore.get();
+  const line = items.find((x) => lineKey(x) === key);
+  if (!line) return;
+  const updated = { ...line, sku: size.sku, size: size.size, price: size.price, mrp: size.mrp };
+  const rest = items.filter((x) => lineKey(x) !== key);
+  const twin = rest.findIndex((x) => lineKey(x) === lineKey(updated));
+  if (twin >= 0) {
+    rest[twin] = { ...rest[twin], quantity: Math.min(rest[twin].quantity + line.quantity, MAX_QTY) };
+    cartStore.set(rest);
+  } else {
+    cartStore.set(items.map((x) => (lineKey(x) === key ? updated : x)));
+  }
 }
 
 export function replaceCart(items: CartItem[]) {

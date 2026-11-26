@@ -8,10 +8,15 @@ export type Size = {
   price: number;
   mrp: number | null;
   sku: string;
+  ages: string[]; // age group ids of this size (children's footwear only)
 };
+
+// Age guide for children's footwear, e.g. { id: "2-5y", label: "2.5 – 5.5 years" }.
+export type AgeGroup = { id: string; label: string };
 
 export type Colour = {
   id: string; // "<group>--<colour>", also the id of that colour's card
+  slug?: string; // readable name in the page address, e.g. "kats-supreme-18-purple"
   color: string;
   media: Media[];
   sizes: Size[];
@@ -21,6 +26,7 @@ export type Colour = {
   mrp_min: number | null;
   mrp_max: number | null;
   price_min_mrp: number | null; // MRP of the cheapest size range
+  age_groups: AgeGroup[];
 };
 
 type ProductBase = {
@@ -36,6 +42,7 @@ type ProductBase = {
   mrp_min: number | null;
   mrp_max: number | null;
   price_min_mrp: number | null; // MRP of the cheapest size range
+  age_groups: AgeGroup[];
   is_new_arrival: boolean;
   is_top_selling: boolean;
 };
@@ -43,7 +50,8 @@ type ProductBase = {
 // One card per colour. colors[0] is the card's own colour, then the article's other colours.
 export type ProductCard = ProductBase & {
   group_id: string;
-  colors: { id: string; color: string; image: string | null; in_stock: boolean }[];
+  slug?: string;
+  colors: { id: string; slug?: string; color: string; image: string | null; in_stock: boolean }[];
 };
 
 // The whole article (all colours); selected_color is the colour that was opened.
@@ -61,6 +69,9 @@ export type Filters = {
   categories: string[];
   tags: string[];
   sizes: string[];
+  ages: AgeGroup[];
+  age_categories: string[]; // categories where the age filter applies
+  ages_by_category?: Record<string, string[]>; // age ids in stock per category
   price: { min: number; max: number } | null;
 };
 

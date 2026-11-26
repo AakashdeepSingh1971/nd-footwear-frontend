@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ProductCard as Card } from "@/lib/types";
 import { percentOff, priceLabel } from "@/lib/format";
 import { ShoePlaceholder } from "./Logo";
+import { CardAddButton } from "./CardAddButton";
+import { productPath } from "@/lib/urls";
 
 export function ProductCard({ product }: { product: Card }) {
   const own = product.colors[0];
@@ -9,7 +11,7 @@ export function ProductCard({ product }: { product: Card }) {
   const more = product.colors.length - 1;
   // Discount of the cheapest size range, against that range's own MRP.
   const off = percentOff(product.price_min, product.price_min_mrp);
-  const href = `/product/?id=${encodeURIComponent(product.id)}`;
+  const href = productPath(product);
   return (
     <article className={`card${product.in_stock ? "" : " card-out"}`}>
       <Link href={href} className="card-photo" aria-label={product.name}>
@@ -29,6 +31,9 @@ export function ProductCard({ product }: { product: Card }) {
           {product.name}
         </Link>
         <div className="card-sub">{product.category}</div>
+        {product.age_groups?.length > 0 && (
+          <div className="card-age">Age {product.age_groups.map((g) => g.label).join(", ")}</div>
+        )}
         <div className="price">
           <b>{priceLabel(product.price_min, product.price_max)}</b>
           {product.price_min !== null && (product.price_min_mrp ?? 0) > product.price_min && (
@@ -43,6 +48,7 @@ export function ProductCard({ product }: { product: Card }) {
           </span>
           {!product.in_stock && <span className="out-flag">Out of stock</span>}
         </div>
+        <CardAddButton product={product} />
       </div>
     </article>
   );

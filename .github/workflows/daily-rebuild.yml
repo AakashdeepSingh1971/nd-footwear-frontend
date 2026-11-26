@@ -1,0 +1,24 @@
+# Rebuilds the website once a day so new products get their own page and are
+# added to the sitemap (prices and stock are always live anyway).
+# Needs a repository secret CF_DEPLOY_HOOK: the Cloudflare Pages deploy hook URL
+# (Cloudflare → Workers & Pages → frontend → Settings → Builds → Deploy hooks).
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: "30 21 * * *" # every day at 03:00 India time (21:30 UTC)
+  workflow_dispatch: # also allows "Run workflow" by hand on GitHub
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Cloudflare Pages to rebuild
+        env:
+          HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "CF_DEPLOY_HOOK secret is not set"; exit 1; fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Rebuild requested."

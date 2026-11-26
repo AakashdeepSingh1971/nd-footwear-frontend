@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useApi } from "@/lib/useApi";
 import type { Filters, ProductList } from "@/lib/types";
 import { ProductCard, ProductGridSkeleton } from "@/components/ProductCard";
+import { categoryPath } from "@/lib/urls";
 
 export function ProductStrip({ title, tag }: { title: string; tag: string }) {
   const { data, error, loading } = useApi<ProductList>(`/public/products?tag=${encodeURIComponent(tag)}&limit=8`);
@@ -38,7 +39,7 @@ export function CategoryChips() {
           All
         </Link>
         {(data?.categories || []).map((c) => (
-          <Link key={c} href={`/shop/?category=${encodeURIComponent(c)}`} className="chip">
+          <Link key={c} href={categoryPath(c)} className="chip">
             {c}
           </Link>
         ))}
