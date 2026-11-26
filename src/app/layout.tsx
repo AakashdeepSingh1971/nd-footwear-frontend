@@ -20,6 +20,8 @@ const body = Jost({
 export const metadata: Metadata = {
   // Makes page links and preview images full addresses (for Google and link previews).
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL as string),
+  // Proves to Google Search Console that this site is ours.
+  verification: { google: "Ojnbu4BT8ZlZbQqEdJdizg1stftcdH2WvvT4h3X2VZQ" },
   title: {
     default: "N.D. Footwear | Comfortable footwear in Gurugram",
     template: "%s | N.D. Footwear",
