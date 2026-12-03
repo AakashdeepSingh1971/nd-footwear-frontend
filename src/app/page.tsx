@@ -1,52 +1,12 @@
-import Link from "next/link";
 import { ProductStrip, CategoryChips } from "./HomeSections";
+import { PosterCarousel } from "./PosterCarousel";
 
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <div className="wrap hero-inner">
-          <div>
-            <div className="eyebrow">Gurugram · Home store &amp; Sadar Bazar</div>
-            <h1>Comfort you can walk in all day.</h1>
-            <p className="lead">
-              Browse what&apos;s in stock at both our stores, pick your size, and order on WhatsApp. We
-              deliver locally and send parcels to other areas.
-            </p>
-            <div className="hero-actions">
-              <Link href="/shop/" className="btn btn-gold">
-                Shop all footwear
-              </Link>
-              <Link href="/shop/?tag=New%20arrival" className="btn">
-                See new arrivals
-              </Link>
-            </div>
-          </div>
-          <div className="hero-points">
-            <div className="hero-point">
-              <i>1</i>
-              <div>
-                <b>Pick your pair</b>
-                <span>Only sizes we actually have in stock can be selected.</span>
-              </div>
-            </div>
-            <div className="hero-point">
-              <i>2</i>
-              <div>
-                <b>Place the order</b>
-                <span>Your order comes to us on WhatsApp with all the details.</span>
-              </div>
-            </div>
-            <div className="hero-point">
-              <i>3</i>
-              <div>
-                <b>We confirm &amp; deliver</b>
-                <span>Pay by UPI or cash. Local delivery, or parcel / Porter elsewhere.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Page heading for Google and screen readers; the posters take its place on screen. */}
+      <h1 className="sr-only">N.D. Footwear: comfortable footwear in Gurugram</h1>
+      <PosterCarousel />
 
       <section className="wrap section">
         <CategoryChips />

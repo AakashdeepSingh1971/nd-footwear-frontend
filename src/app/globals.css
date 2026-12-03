@@ -90,18 +90,26 @@ p { margin: 0; }
   .brand svg { height: 28px; width: auto; }
 }
 
-/* ---- Hero ---- */
-.hero { background: var(--surface); border-bottom: 1px solid var(--line); }
-.hero-inner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 48px; }
-.hero h1 { margin: 10px 0 14px; }
-.hero p.lead { color: var(--muted); max-width: 46ch; font-size: 1.05rem; }
-.hero-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
-.hero-points { display: grid; gap: 12px; }
-.hero-point { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
-.hero-point b { display: block; font-weight: 600; }
-.hero-point span { color: var(--muted); font-size: .92rem; }
-.hero-point i { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--gold-soft); color: var(--gold-deep); display: grid; place-items: center; font-style: normal; font-weight: 600; font-family: var(--display); font-size: 1.2rem; }
-@media (max-width: 800px) { .hero-inner { grid-template-columns: 1fr; padding-block: 32px; } }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- Poster carousel (top of the home page) ---- */
+/* Every poster is shown whole, at the same height; --ratio is its width / height. */
+.posters { --poster-h: clamp(360px, 72vh, 620px); position: relative; background: var(--surface); border-bottom: 1px solid var(--line); }
+.poster-track { position: relative; display: flex; align-items: center; gap: 16px; padding: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
+.poster-track::-webkit-scrollbar { display: none; }
+.poster { flex: none; width: min(100%, var(--poster-h) * var(--ratio)); aspect-ratio: var(--ratio); scroll-snap-align: start; border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+/* Centres the posters when they all fit on the screen. */
+.poster:first-child { margin-left: auto; }
+.poster:last-child { margin-right: auto; }
+.poster img { width: 100%; height: 100%; object-fit: cover; }
+a.poster:focus-visible { outline-offset: 3px; }
+.poster-arrow { position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; padding: 0 0 5px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--fg); font-size: 1.9rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgb(0 0 0 / .16); }
+.poster-arrow:hover { border-color: var(--gold-deep); color: var(--gold-deep); }
+.poster-prev { left: 24px; }
+.poster-next { right: 24px; }
+.posters-loading { height: calc(var(--poster-h) + 33px); }
+/* Phones: one poster with a little of the next one showing; swipe instead of arrows. */
+@media (max-width: 720px) { .posters { --poster-h: 110vw; } .poster-track { gap: 10px; } .poster-arrow { display: none; } }
 
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; font-size: .9rem; text-decoration: none; cursor: pointer; color: var(--fg); }
@@ -292,8 +300,26 @@ p { margin: 0; }
 .store-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 10px; }
 .store-card h3 { font-size: 1.5rem; }
 
+/* ---- Brand carousel (above the footer on every page) ---- */
+.brands { margin-top: 48px; padding-block: 28px 32px; background: var(--surface); border-top: 1px solid var(--line); }
+.brands h2 { width: 100%; text-align: center; margin-bottom: 18px; }
+.brand-window { overflow: hidden; }
+.brand-track { display: flex; width: max-content; animation: brand-scroll 60s linear infinite; }
+.brand-window:hover .brand-track, .brand-window:focus-within .brand-track { animation-play-state: paused; }
+/* The end padding equals the gap, so both runs are the same width and the loop has no jump. */
+.brand-run { display: flex; gap: 14px; padding: 0 14px 0 0; margin: 0; list-style: none; }
+.brand-tile { width: 160px; height: 84px; padding: 10px 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; }
+a.brand-tile:hover { border-color: var(--gold-deep); }
+a.brand-tile:focus-visible { outline-offset: -2px; }
+.brand-tile img { max-width: 100%; max-height: 62px; }
+.brand-tile span { font-weight: 600; font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; }
+@keyframes brand-scroll { to { transform: translateX(-50%); } }
+@media (max-width: 720px) { .brand-track { animation-duration: 45s; } .brand-tile { width: 128px; height: 72px; padding: 8px 12px; } .brand-tile img { max-height: 52px; } .brand-tile span { font-size: 1rem; } }
+/* No movement for people who ask for that: swipe or scroll instead. */
+@media (prefers-reduced-motion: reduce) { .brand-window { overflow-x: auto; } .brand-track { animation: none; } .brand-run-copy { display: none; } }
+
 /* ---- Footer ---- */
-.site-footer { background: var(--ink); color: #bfb397; margin-top: 48px; border-top: 3px solid var(--gold); }
+.site-footer { background: var(--ink); color: #bfb397; border-top: 3px solid var(--gold); }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; padding-block: 40px 24px; }
 @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; gap: 24px; } }
 .footer-brand p { margin-top: 12px; max-width: 36ch; font-size: .9rem; }

@@ -75,6 +75,17 @@ export type Filters = {
   price: { min: number; max: number } | null;
 };
 
+// A home page poster. link_value is the category, tag or search word it opens.
+export type Poster = {
+  id: string;
+  image: string;
+  width: number;
+  height: number;
+  title: string;
+  link_type: "none" | "all" | "category" | "tag" | "search";
+  link_value: string;
+};
+
 export type Store = {
   name: string;
   map_url: string;
