@@ -63,6 +63,10 @@ export function PosterCarousel() {
   if (loading) return <div className="posters posters-loading" aria-hidden="true" />;
   if (posters.length === 0) return null;
 
+  // With a wide poster (like 16:9), the carousel is as tall as that poster needs to fill the full width.
+  const wide = posters.map((p) => p.width / p.height).filter((r) => r >= 1.3);
+  const stage = wide.length > 0 ? Math.min(...wide) : null;
+
   const arrow = (step: 1 | -1) => {
     setStopped(true);
     if (track.current) move(track.current, step);
@@ -70,7 +74,8 @@ export function PosterCarousel() {
 
   return (
     <section
-      className="posters"
+      className={stage ? "posters posters-wide" : "posters"}
+      style={stage ? ({ "--stage": stage } as CSSProperties) : undefined}
       aria-label="Offers and new footwear"
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
@@ -81,16 +86,22 @@ export function PosterCarousel() {
       <div className="poster-track" ref={track}>
         {posters.map((p, i) => {
           const href = posterHref(p);
-          const style = { "--ratio": p.width / p.height } as CSSProperties;
+          const phone = p.phone_image && p.phone_width && p.phone_height ? p.phone_width / p.phone_height : null;
+          const ratio = p.width / p.height;
+          const style = { "--ratio": ratio, "--phone-ratio": phone ?? ratio } as CSSProperties;
           const image = (
-            <img
-              src={p.image}
-              alt={p.title}
-              width={p.width}
-              height={p.height}
-              loading={i < 3 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : undefined}
-            />
+            <picture>
+              {/* Same width as the phone rules in globals.css. */}
+              {phone && <source media="(max-width: 720px)" srcSet={p.phone_image as string} />}
+              <img
+                src={p.image}
+                alt={p.title}
+                width={p.width}
+                height={p.height}
+                loading={i < 3 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : undefined}
+              />
+            </picture>
           );
           return href ? (
             <Link key={p.id} href={href} className="poster" style={style} prefetch={false} draggable={false}>

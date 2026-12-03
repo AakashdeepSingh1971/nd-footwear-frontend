@@ -27,23 +27,22 @@ export function ProductStrip({ title, tag }: { title: string; tag: string }) {
   );
 }
 
-export function CategoryChips() {
+/** Categories: a column on the left, or one row to swipe on phones. */
+export function CategoryList() {
   const { data } = useApi<Filters>("/public/filters");
   return (
-    <>
-      <div className="section-head">
-        <h2>Shop by category</h2>
-      </div>
-      <div className="chips">
-        <Link href="/shop/" className="chip">
-          All
-        </Link>
+    <nav className="home-cats" aria-labelledby="home-cats-title">
+      <h2 id="home-cats-title">Shop by category</h2>
+      <ul>
+        <li>
+          <Link href="/shop/">All footwear</Link>
+        </li>
         {(data?.categories || []).map((c) => (
-          <Link key={c} href={categoryPath(c)} className="chip">
-            {c}
-          </Link>
+          <li key={c}>
+            <Link href={categoryPath(c)}>{c}</Link>
+          </li>
         ))}
-      </div>
-    </>
+      </ul>
+    </nav>
   );
 }

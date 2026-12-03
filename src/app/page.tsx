@@ -1,4 +1,4 @@
-import { ProductStrip, CategoryChips } from "./HomeSections";
+import { ProductStrip, CategoryList } from "./HomeSections";
 import { PosterCarousel } from "./PosterCarousel";
 
 export default function Home() {
@@ -8,17 +8,17 @@ export default function Home() {
       <h1 className="sr-only">N.D. Footwear: comfortable footwear in Gurugram</h1>
       <PosterCarousel />
 
-      <section className="wrap section">
-        <CategoryChips />
-      </section>
-
-      <section className="wrap section" style={{ paddingTop: 0 }}>
-        <ProductStrip title="New arrivals" tag="New arrival" />
-      </section>
-
-      <section className="wrap section" style={{ paddingTop: 0 }}>
-        <ProductStrip title="Top selling" tag="Top selling" />
-      </section>
+      <div className="wrap section home-layout">
+        <CategoryList />
+        <div className="home-strips">
+          <section>
+            <ProductStrip title="New arrivals" tag="New arrival" />
+          </section>
+          <section>
+            <ProductStrip title="Top selling" tag="Top selling" />
+          </section>
+        </div>
+      </div>
     </>
   );
 }

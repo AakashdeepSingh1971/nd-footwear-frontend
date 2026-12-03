@@ -81,6 +81,10 @@ export type Poster = {
   image: string;
   width: number;
   height: number;
+  // Optional image for phones (missing from older backends).
+  phone_image?: string | null;
+  phone_width?: number | null;
+  phone_height?: number | null;
   title: string;
   link_type: "none" | "all" | "category" | "tag" | "search";
   link_value: string;
