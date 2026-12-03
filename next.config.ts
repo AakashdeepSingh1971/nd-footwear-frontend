@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 // made at build time from the backend (for Google); prices and stock on them
 // are refreshed live in the browser. A product added after the last build is
 // still shown, through the /product/?id= page, until the next build.
-// NEXT_PUBLIC_SITE_URL is the website's own address (e.g. https://frontend-2f1.pages.dev),
+// NEXT_PUBLIC_SITE_URL is the website's own address (e.g. https://nd-footwear.pages.dev),
 // used in the sitemap and in links Google and WhatsApp previews read.
 if (!process.env.NEXT_PUBLIC_SITE_URL) {
   throw new Error(
