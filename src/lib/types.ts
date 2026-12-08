@@ -33,6 +33,7 @@ export type Colour = {
 type ProductBase = {
   id: string;
   name: string;
+  group_name?: string; // the shop's name for the group, e.g. "SIMBA CHILD"; "" when ungrouped
   brand: string;
   article: string;
   category: string;

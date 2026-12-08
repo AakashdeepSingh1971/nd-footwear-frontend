@@ -110,6 +110,9 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
 
   const colour = product.colors[colourIndex];
   const name = colour.name || product.name;
+  // The shop's group name as the heading, the exact article under it (once, if they are the same).
+  const sameText = (a: string, b: string) => a.replace(/[^a-z0-9]/gi, "").toUpperCase() === b.replace(/[^a-z0-9]/gi, "").toUpperCase();
+  const groupName = product.group_name && !sameText(product.group_name, name) ? product.group_name : "";
   const media = colour.media;
   const shown = media[Math.min(mediaIndex, media.length - 1)];
   const selected = colour.sizes.find((s) => s.size === size && s.in_stock) || null;
@@ -203,7 +206,8 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
             </div>
           )}
           <div>
-            <h1>{name}</h1>
+            <h1>{groupName || name}</h1>
+            {groupName && <p className="product-article">Article: {name}</p>}
             <p className="muted">{product.category}</p>
           </div>
           <div className="price">

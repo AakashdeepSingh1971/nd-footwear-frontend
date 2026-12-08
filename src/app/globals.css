@@ -52,6 +52,7 @@ p { margin: 0; }
 .section-head a { color: var(--gold-deep); font-weight: 500; text-decoration: none; }
 .eyebrow { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 .muted { color: var(--muted); }
+.product-article { margin: 6px 0 0; font-weight: 600; letter-spacing: .02em; }
 
 /* ---- Logo ---- */
 .logo text { font-family: var(--display); font-weight: 600; }
