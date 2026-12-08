@@ -3,15 +3,15 @@ import type { Colour, ProductDetail } from "./types";
 import { priceLabel } from "./format";
 
 /** e.g. "KATS SUPREME-18 Purple – Child Sports Shoes" */
-export function productTitle(product: Pick<ProductDetail, "name" | "category">, colour: string): string {
-  return [`${product.name} ${colour}`.trim(), product.category].filter(Boolean).join(" – ");
+export function productTitle(product: Pick<ProductDetail, "name" | "category">, colour: Pick<Colour, "name" | "color">): string {
+  return [`${colour.name || product.name} ${colour.color}`.trim(), product.category].filter(Boolean).join(" – ");
 }
 
 /** e.g. "KATS SUPREME-18 in Purple. Child Sports Shoes, sizes 7 – 11, for ages 2.5 – 5.5 years. ₹450. …" */
 export function productDescription(product: ProductDetail, colour: Colour): string {
   const sizes = colour.sizes.filter((s) => s.in_stock).map((s) => s.size);
   const parts = [
-    `${product.name} in ${colour.color}.`,
+    `${colour.name || product.name} in ${colour.color}.`,
     [
       product.category,
       sizes.length > 1 ? `sizes ${sizes[0]} – ${sizes[sizes.length - 1]}` : sizes.length ? `size ${sizes[0]}` : "",

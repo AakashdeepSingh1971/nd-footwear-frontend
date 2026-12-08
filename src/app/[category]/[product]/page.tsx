@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/[category]/[produ
   const data = await load(category, slug);
   if (!data) return {};
   const { product, colour } = data;
-  const title = productTitle(product, colour.color);
+  const title = productTitle(product, colour);
   const description = productDescription(product, colour);
   const image = colour.media.find((m) => m.type === "image")?.url;
   return {
@@ -47,7 +47,7 @@ function structuredData(product: ProductDetail) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: productTitle(product, colour.color),
+    name: productTitle(product, colour),
     description: productDescription(product, colour),
     image: colour.media.filter((m) => m.type === "image").map((m) => m.url),
     brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,

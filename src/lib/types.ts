@@ -18,6 +18,7 @@ export type Colour = {
   id: string; // "<group>--<colour>", also the id of that colour's card
   slug?: string; // readable name in the page address, e.g. "kats-supreme-18-purple"
   color: string;
+  name?: string; // this colour's brand + article (a group can hold different articles)
   media: Media[];
   sizes: Size[];
   in_stock: boolean;

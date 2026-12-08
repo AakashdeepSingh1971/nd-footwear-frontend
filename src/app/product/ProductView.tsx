@@ -109,6 +109,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
   const [added, setAdded] = useState(false);
 
   const colour = product.colors[colourIndex];
+  const name = colour.name || product.name;
   const media = colour.media;
   const shown = media[Math.min(mediaIndex, media.length - 1)];
   const selected = colour.sizes.find((s) => s.size === size && s.in_stock) || null;
@@ -118,7 +119,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
   const off = percentOff(price, mrp);
 
   useEffect(() => {
-    document.title = `${productTitle(product, colour.color)} | N.D. Footwear`;
+    document.title = `${productTitle(product, colour)} | N.D. Footwear`;
   }, [product, colour.color]);
 
   function chooseColour(i: number) {
@@ -139,7 +140,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
       size: selected ? selected.size : "",
       quantity: qty,
       group_id: colour.id, // links the cart line back to this colour
-      name: product.name,
+      name,
       color: colour.color,
       price: selected ? selected.price : colour.price_min,
       mrp: selected ? selected.mrp : colour.price_min_mrp,
@@ -149,7 +150,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
     else setAdded(true);
   }
 
-  const askText = `Hi, I'm interested in ${product.name} (${colour.color})${size ? `, size ${size}` : ""}.`;
+  const askText = `Hi, I'm interested in ${name} (${colour.color})${size ? `, size ${size}` : ""}.`;
 
   return (
     <>
@@ -170,7 +171,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
             ) : shown.type === "video" ? (
               <video src={shown.url} controls playsInline muted />
             ) : (
-              <img src={shown.url} alt={`${product.name} in ${colour.color}`} />
+              <img src={shown.url} alt={`${name} in ${colour.color}`} />
             )}
           </div>
           {media.length > 1 && (
@@ -202,7 +203,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
             </div>
           )}
           <div>
-            <h1>{product.name}</h1>
+            <h1>{name}</h1>
             <p className="muted">{product.category}</p>
           </div>
           <div className="price">
