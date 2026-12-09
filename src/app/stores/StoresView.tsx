@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useApi } from "@/lib/useApi";
 import type { StoreInfo } from "@/lib/types";
 import { waLink } from "@/lib/format";
@@ -26,6 +27,10 @@ export function StoresView() {
       <div className="panel" style={{ maxWidth: 640 }}>
         <h2>Delivery</h2>
         <p>{data.delivery}</p>
+        <p>
+          Delivery charges start at ₹30 and depend on your distance from our store.{" "}
+          <Link href="/returns/">Delivery, returns &amp; exchange</Link>
+        </p>
         <p className="muted">
           Order on this website or message us directly. We confirm every order on call or WhatsApp before delivery, and you
           pay by UPI or cash.

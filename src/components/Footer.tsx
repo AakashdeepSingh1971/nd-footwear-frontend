@@ -58,6 +58,9 @@ export function Footer() {
               <Link href="/stores/">Delivery &amp; timings</Link>
             </li>
             <li>
+              <Link href="/returns/">Returns &amp; exchange</Link>
+            </li>
+            <li>
               <Link href="/account/">My orders</Link>
             </li>
           </ul>

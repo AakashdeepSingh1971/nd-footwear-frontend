@@ -25,5 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { url: absoluteUrl("/stores/"), changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/size-guide/"), changeFrequency: "monthly", priority: 0.5 },
+    { url: absoluteUrl("/returns/"), changeFrequency: "monthly", priority: 0.3 },
   ];
 }

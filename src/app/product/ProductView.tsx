@@ -324,7 +324,11 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
               <b>Pay on confirmation</b> by UPI or cash. No online payment needed.
             </div>
             <div>
-              <b>Local delivery</b> in Gurugram, or parcel / Porter to other areas.
+              <b>Local delivery</b> in Gurugram, or parcel / Porter to other areas. From ₹30, based on distance.
+            </div>
+            <div>
+              <b>Exchange once</b> within 7 days for another size or product, if unused.{" "}
+              <Link href="/returns/">Returns &amp; exchange</Link>
             </div>
             <div>
               <b>Try at our stores:</b> Home store and Sadar Bazar.

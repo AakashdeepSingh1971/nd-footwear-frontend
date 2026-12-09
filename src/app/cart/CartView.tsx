@@ -341,7 +341,7 @@ function Checkout({
           </div>
           <div className="muted" style={{ fontSize: ".85rem" }}>
             <span>Delivery</span>
-            <span>Confirmed on call</span>
+            <span>From ₹30, confirmed on call</span>
           </div>
           <div className="grand">
             <span>Total</span>
@@ -363,6 +363,11 @@ function Checkout({
         </button>
         <p className="muted" style={{ fontSize: ".82rem", textAlign: "center" }}>
           No payment now. We confirm your order, then you pay by UPI or cash.
+        </p>
+        <p className="muted" style={{ fontSize: ".82rem", textAlign: "center" }}>
+          Delivery charges start at ₹30 and depend on your distance from our store. Returns only for unused products
+          with a manufacturing defect; one exchange within 7 days on unused products in the original box.{" "}
+          <Link href="/returns/">Delivery, returns &amp; exchange</Link>
         </p>
       </form>
     </aside>
