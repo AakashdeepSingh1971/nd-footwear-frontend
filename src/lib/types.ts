@@ -139,7 +139,8 @@ export type Order = {
   order_no: string;
   status: "NEW" | "CONFIRMED" | "DELIVERED" | "CANCELLED";
   items: OrderItem[];
-  total: number;
+  total: number; // items only
+  delivery_charge?: number; // set by the shop after the confirmation call
   customer: { name: string; phone: string; email?: string };
   address: Address;
   note?: string;

@@ -79,7 +79,13 @@ function Account({ user }: { user: User }) {
                   <span>{rupees(it.price * it.quantity)}</span>
                 </div>
               ))}
-              <div style={{ textAlign: "right", fontWeight: 600 }}>Total {rupees(o.total)}</div>
+              <div className="muted" style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: ".9rem" }}>
+                <span>Delivery</span>
+                <span>
+                  {o.delivery_charge == null ? "Confirmed on call" : o.delivery_charge === 0 ? "Free" : rupees(o.delivery_charge)}
+                </span>
+              </div>
+              <div style={{ textAlign: "right", fontWeight: 600 }}>Total {rupees(o.total + (o.delivery_charge ?? 0))}</div>
             </div>
           ))}
         </div>
