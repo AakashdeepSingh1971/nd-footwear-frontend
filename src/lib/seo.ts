@@ -1,6 +1,7 @@
 // Page titles and descriptions for Google and link previews, built from product data.
 import type { Colour, ProductDetail } from "./types";
 import { priceLabel } from "./format";
+import { sizeListText } from "./sizes";
 
 /** e.g. "KATS SUPREME-18 Purple – Child Sports Shoes" */
 export function productTitle(product: Pick<ProductDetail, "name" | "category">, colour: Pick<Colour, "name" | "color">): string {
@@ -14,7 +15,7 @@ export function productDescription(product: ProductDetail, colour: Colour): stri
     `${colour.name || product.name} in ${colour.color}.`,
     [
       product.category,
-      sizes.length > 1 ? `sizes ${sizes[0]} – ${sizes[sizes.length - 1]}` : sizes.length ? `size ${sizes[0]}` : "",
+      sizeListText(sizes),
       colour.age_groups?.length ? `for ages ${colour.age_groups.map((a) => a.label).join(", ")}` : "",
     ]
       .filter(Boolean)
