@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { Order, ProductDetail, Size } from "@/lib/types";
 import { rupees } from "@/lib/format";
+import { fieldError, type CheckoutField } from "@/lib/checkout";
 import {
   CartItem,
   chooseSize,
@@ -19,6 +20,17 @@ import { ShoePlaceholder } from "@/components/Logo";
 import { legacyProductPath } from "@/lib/urls";
 
 type Placed = { order: Order; whatsapp_url: string };
+
+// Checked fields, in page order (the first with a problem gets focus).
+const CHECKED: CheckoutField[] = ["name", "phone", "line1", "city", "pincode"];
+
+/** What to show when placing the order fails, saying whether anything was ordered. */
+function orderFailure(err: ApiError): string {
+  if (err.status === 0 || err.status >= 500) {
+    return "We couldn't reach the shop, so we don't know if the order went through. Try again, or WhatsApp us to check.";
+  }
+  return `${err.message} Nothing was ordered.`;
+}
 
 export function CartView() {
   const cart = useCart();
@@ -248,12 +260,42 @@ function Checkout({
   }));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Fields are checked when the customer leaves them, then again on every edit.
+  const [touched, setTouched] = useState<Partial<Record<CheckoutField, boolean>>>({});
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
+  const touch = (k: CheckoutField) => () => setTouched((t) => (t[k] ? t : { ...t, [k]: true }));
+  const errorFor = (k: CheckoutField) => (touched[k] ? fieldError(k, form[k]) : null);
+  // Props for a checked input: blur check, error state and its message link.
+  const checked = (k: CheckoutField) => {
+    const err = errorFor(k);
+    return {
+      id: k,
+      value: form[k],
+      onChange: set(k),
+      onBlur: touch(k),
+      "aria-invalid": err ? true : undefined,
+      "aria-describedby": err ? `${k}-error` : undefined,
+    };
+  };
+  const fieldMessage = (k: CheckoutField) => {
+    const err = errorFor(k);
+    return err ? (
+      <span className="field-error" id={`${k}-error`}>
+        {err}
+      </span>
+    ) : null;
+  };
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const firstBad = CHECKED.find((k) => fieldError(k, form[k]));
+    if (firstBad) {
+      setTouched(Object.fromEntries(CHECKED.map((k) => [k, true])));
+      document.getElementById(firstBad)?.focus();
+      return;
+    }
     if (noSize > 0) {
       onNeedSize(); // sizes are required to order: point at the first line without one
       return;
@@ -278,7 +320,7 @@ function Checkout({
       if (apiErr.status === 409 && Array.isArray(apiErr.data.unavailable)) {
         onUnavailable(apiErr.data.unavailable as string[]);
       }
-      setError(apiErr.message);
+      setError(orderFailure(apiErr));
     } finally {
       setBusy(false);
     }
@@ -287,33 +329,28 @@ function Checkout({
   return (
     <aside className="panel">
       <h2>Delivery details</h2>
+      <p className="step-cue">Step 1 of 2: place the order. Step 2: send it to us on WhatsApp.</p>
       {!user && (
         <p className="muted" style={{ fontSize: ".9rem" }}>
           No account needed. <Link href="/login/?next=/cart/">Log in</Link> to save your address and see past orders.
         </p>
       )}
-      <form className="form" onSubmit={submit} noValidate={false}>
+      <form className="form" onSubmit={submit} noValidate>
         <div className="field">
           <label htmlFor="name">Full name</label>
-          <input id="name" required minLength={2} maxLength={60} autoComplete="name" value={form.name} onChange={set("name")} />
+          <input {...checked("name")} required maxLength={60} autoComplete="name" />
+          {fieldMessage("name")}
         </div>
         <div className="field">
           <label htmlFor="phone">Mobile number</label>
-          <input
-            id="phone"
-            required
-            inputMode="numeric"
-            autoComplete="tel-national"
-            placeholder="10-digit mobile"
-            pattern="[0-9+ ]{10,14}"
-            value={form.phone}
-            onChange={set("phone")}
-          />
+          <input {...checked("phone")} required type="tel" inputMode="tel" autoComplete="tel-national" placeholder="10-digit mobile" />
+          {fieldMessage("phone")}
           <span className="hint">We&apos;ll call or WhatsApp you on this number to confirm.</span>
         </div>
         <div className="field">
           <label htmlFor="line1">House no., street, area</label>
-          <input id="line1" required maxLength={150} autoComplete="address-line1" value={form.line1} onChange={set("line1")} />
+          <input {...checked("line1")} required maxLength={150} autoComplete="address-line1" />
+          {fieldMessage("line1")}
         </div>
         <div className="field">
           <label htmlFor="landmark">Landmark (optional)</label>
@@ -322,20 +359,13 @@ function Checkout({
         <div className="form-row">
           <div className="field">
             <label htmlFor="city">City</label>
-            <input id="city" required maxLength={60} autoComplete="address-level2" value={form.city} onChange={set("city")} />
+            <input {...checked("city")} required maxLength={60} autoComplete="address-level2" />
+            {fieldMessage("city")}
           </div>
           <div className="field">
             <label htmlFor="pincode">Pincode</label>
-            <input
-              id="pincode"
-              required
-              inputMode="numeric"
-              pattern="[1-9][0-9]{5}"
-              maxLength={6}
-              autoComplete="postal-code"
-              value={form.pincode}
-              onChange={set("pincode")}
-            />
+            <input {...checked("pincode")} required inputMode="numeric" maxLength={7} autoComplete="postal-code" />
+            {fieldMessage("pincode")}
           </div>
         </div>
         <div className="field">
@@ -370,8 +400,8 @@ function Checkout({
           </p>
         )}
         {error && <p className="notice" role="alert">{error}</p>}
-        <button type="submit" className="btn btn-wa btn-block" disabled={busy || blocked}>
-          {busy ? "Placing order…" : "Place order"}
+        <button type="submit" className="btn btn-gold btn-block" disabled={busy || blocked}>
+          {busy ? "Placing order…" : error ? "Try again" : "Place order"}
         </button>
         <p className="muted" style={{ fontSize: ".82rem", textAlign: "center" }}>
           No payment now. We confirm your order, then you pay by UPI or cash.
