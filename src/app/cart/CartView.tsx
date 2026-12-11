@@ -25,10 +25,16 @@ type Placed = { order: Order; whatsapp_url: string };
 // Checked fields, in page order (the first with a problem gets focus).
 const CHECKED: CheckoutField[] = ["name", "phone", "line1", "city", "pincode"];
 
+/** True when the order may or may not have been saved (no answer, or a server error). */
+function outcomeUnknown(err: ApiError): boolean {
+  return err.status === 0 || err.status >= 500;
+}
+
 /** What to show when placing the order fails, saying whether anything was ordered. */
 function orderFailure(err: ApiError): string {
-  if (err.status === 0 || err.status >= 500) {
-    return "We couldn't reach the shop, so we don't know if the order went through. Try again, or WhatsApp us to check.";
+  if (outcomeUnknown(err)) {
+    // Placing it again could make a duplicate, so check first.
+    return "We couldn't reach the shop, so we don't know if the order went through. WhatsApp us to check before placing it again.";
   }
   return `${err.message} Nothing was ordered.`;
 }
@@ -144,7 +150,7 @@ export function CartView() {
         total={total}
         pairs={pairs}
         noSize={noSize}
-        blocked={unavailable.size > 0}
+        blocked={cart.some((i) => unavailable.has(lineKey(i)))}
         onNeedSize={askForSizes}
         onPlaced={(p) => {
           replaceCart([]);
@@ -260,6 +266,8 @@ function Checkout({
     website: "",
   }));
   const [error, setError] = useState<string | null>(null);
+  // "Try again" only when we know nothing was ordered.
+  const [canRetry, setCanRetry] = useState(false);
   const [busy, setBusy] = useState(false);
   // Fields are checked when the customer leaves them, then again on every edit.
   const [touched, setTouched] = useState<Partial<Record<CheckoutField, boolean>>>({});
@@ -290,7 +298,9 @@ function Checkout({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setError(null);
+    setCanRetry(false);
     const firstBad = CHECKED.find((k) => fieldError(k, form[k]));
     if (firstBad) {
       setTouched(Object.fromEntries(CHECKED.map((k) => [k, true])));
@@ -322,6 +332,7 @@ function Checkout({
         onUnavailable(apiErr.data.unavailable as string[]);
       }
       setError(orderFailure(apiErr));
+      setCanRetry(!outcomeUnknown(apiErr));
     } finally {
       setBusy(false);
     }
@@ -402,7 +413,7 @@ function Checkout({
         )}
         {error && <p className="notice" role="alert">{error}</p>}
         <button type="submit" className="btn btn-gold btn-block" disabled={busy || blocked}>
-          {busy ? "Placing order…" : error ? "Try again" : "Place order"}
+          {busy ? "Placing order…" : canRetry && !blocked ? "Try again" : "Place order"}
         </button>
         <p className="muted" style={{ fontSize: ".82rem", textAlign: "center" }}>
           No payment now. We confirm your order, then you pay by UPI or cash.

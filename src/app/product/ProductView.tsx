@@ -8,16 +8,23 @@ import { percentOff, priceLabel, rupees, waLink } from "@/lib/format";
 import { addToCart, MAX_QTY } from "@/lib/store";
 import { ShoePlaceholder } from "@/components/Logo";
 import { SafeImg } from "@/components/SafeImg";
+import { LoadError } from "@/components/LoadError";
 import { categoryPath, productPath } from "@/lib/urls";
 import { productTitle } from "@/lib/seo";
 
 /** A product's own page (/category/product/): shows the built copy at once, then live prices and stock. */
 export function ProductLive({ initial }: { initial: ProductDetail }) {
-  const { data, error } = useApi<{ product: ProductDetail }>(`/public/products/${encodeURIComponent(initial.selected_color)}`);
+  const { data, error, status, reload } = useApi<{ product: ProductDetail }>(`/public/products/${encodeURIComponent(initial.selected_color)}`);
   const { data: store } = useApi<StoreInfo>("/public/store");
-  if (error) return <NotFound message={error} />;
+  // Removed from the shop: say so. Any other failure: keep the built copy and offer a retry.
+  if (error && status === 404) return <NotFound message={error} />;
   const product = data?.product ?? initial;
-  return <Picker key={`${product.id}|${product.selected_color}`} product={product} whatsapp={store?.whatsapp || null} />;
+  return (
+    <>
+      {error && <LoadError message="Couldn't check the latest prices and stock." onRetry={reload} />}
+      <Picker key={`${product.id}|${product.selected_color}`} product={product} whatsapp={store?.whatsapp || null} />
+    </>
+  );
 }
 
 /**
@@ -243,7 +250,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
                       aria-pressed={i === colourIndex}
                       onClick={() => chooseColour(i)}
                     >
-                      {img ? <img src={img} alt="" /> : <span className="dot" />}
+                      {img ? <SafeImg src={img} alt="" fallback={<span className="dot" />} /> : <span className="dot" />}
                       {c.color}
                       {!c.in_stock && " (sold out)"}
                     </button>

@@ -36,6 +36,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // Lets env(safe-area-inset-*) work, so the phone buy bar clears the home indicator.
+  viewportFit: "cover",
   themeColor: "#ffffff",
 };
 
