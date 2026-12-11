@@ -26,6 +26,8 @@ export function CartView() {
   const [unavailable, setUnavailable] = useState<Set<string>>(new Set());
   // Sizes of each colour in the cart, keyed by the colour's id (CartItem.group_id).
   const [sizesByColour, setSizesByColour] = useState<Map<string, Size[]>>(new Map());
+  // Unsized lines turn red only after the customer tries to order.
+  const [triedOrder, setTriedOrder] = useState(false);
   useRefreshPrices(cart, setUnavailable, setSizesByColour);
 
   if (placed) return <Success placed={placed} />;
@@ -42,9 +44,16 @@ export function CartView() {
     );
   }
 
-  const total = cart.reduce((n, i) => n + i.price * i.quantity, 0);
-  const pairs = cart.reduce((n, i) => n + i.quantity, 0);
-  const noSize = cart.filter((i) => !i.size).length;
+  // Only lines with a size have a real price; the rest are counted once a size is chosen.
+  const sized = cart.filter((i) => i.size);
+  const total = sized.reduce((n, i) => n + i.price * i.quantity, 0);
+  const pairs = sized.reduce((n, i) => n + i.quantity, 0);
+  const noSize = cart.length - sized.length;
+
+  function askForSizes() {
+    setTriedOrder(true);
+    document.querySelector<HTMLSelectElement>("select[data-unsized]")?.focus();
+  }
 
   return (
     <div className="cart-layout">
@@ -56,7 +65,7 @@ export function CartView() {
             const gone = unavailable.has(key);
             const sizes = sizesByColour.get(item.group_id) || [];
             return (
-              <div key={key} className={`cart-item${gone ? " unavailable" : ""}${item.size ? "" : " needs-size"}`}>
+              <div key={key} className={`cart-item${gone ? " unavailable" : ""}${!item.size && triedOrder ? " needs-size" : ""}`}>
                 {/* The old address works for every product and moves to its own page when there is one. */}
                 <Link href={legacyProductPath(item.group_id)} className="thumb-img">
                   {item.image ? <img src={item.image} alt={item.name} /> : <ShoePlaceholder />}
@@ -64,8 +73,7 @@ export function CartView() {
                 <div>
                   <h3>{item.name}</h3>
                   <div className="meta">
-                    {item.color} · {item.size ? "" : "from "}
-                    {rupees(item.price)} each
+                    {item.color} · {item.size ? `${rupees(item.price)} each` : "Choose a size to see the price"}
                   </div>
                   <label className="size-pick">
                     <span>Size</span>
@@ -75,7 +83,8 @@ export function CartView() {
                         const s = sizes.find((x) => `${x.sku}|${x.size}` === e.target.value);
                         if (s) chooseSize(key, s);
                       }}
-                      aria-invalid={!item.size}
+                      aria-invalid={!item.size && triedOrder}
+                      data-unsized={item.size ? undefined : ""}
                     >
                       {!item.size && <option value="">Choose size</option>}
                       {/* Keep the current size listed even before the live sizes load. */}
@@ -107,7 +116,7 @@ export function CartView() {
                       +
                     </button>
                   </div>
-                  <b style={{ fontVariantNumeric: "tabular-nums" }}>{rupees(item.price * item.quantity)}</b>
+                  <b style={{ fontVariantNumeric: "tabular-nums" }}>{item.size ? rupees(item.price * item.quantity) : ""}</b>
                   <button type="button" className="link-btn" onClick={() => removeFromCart(key)}>
                     Remove
                   </button>
@@ -122,7 +131,8 @@ export function CartView() {
         total={total}
         pairs={pairs}
         noSize={noSize}
-        blocked={unavailable.size > 0 || noSize > 0}
+        blocked={unavailable.size > 0}
+        onNeedSize={askForSizes}
         onPlaced={(p) => {
           replaceCart([]);
           setPlaced(p);
@@ -211,6 +221,7 @@ function Checkout({
   pairs,
   noSize,
   blocked,
+  onNeedSize,
   onPlaced,
   onUnavailable,
 }: {
@@ -219,6 +230,7 @@ function Checkout({
   pairs: number;
   noSize: number;
   blocked: boolean;
+  onNeedSize: () => void;
   onPlaced: (p: Placed) => void;
   onUnavailable: (keys: string[]) => void;
 }) {
@@ -242,7 +254,10 @@ function Checkout({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (noSize > 0) return; // the button is disabled too; sizes are required to order
+    if (noSize > 0) {
+      onNeedSize(); // sizes are required to order: point at the first line without one
+      return;
+    }
     setBusy(true);
     try {
       const res = await api<Placed>("/public/orders", {
@@ -345,15 +360,12 @@ function Checkout({
           </div>
           <div className="grand">
             <span>Total</span>
-            <span>
-              {noSize > 0 ? "from " : ""}
-              {rupees(total)}
-            </span>
+            <span>{rupees(total)}</span>
           </div>
         </div>
 
         {noSize > 0 && (
-          <p className="notice" role="status">
+          <p className="notice notice-info" role="status">
             Choose a size for {noSize === 1 ? "1 item" : `${noSize} items`} in your cart to place the order.
           </p>
         )}
