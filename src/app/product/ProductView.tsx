@@ -7,6 +7,7 @@ import type { Colour, ProductDetail, Size, StoreInfo } from "@/lib/types";
 import { percentOff, priceLabel, rupees, waLink } from "@/lib/format";
 import { addToCart, MAX_QTY } from "@/lib/store";
 import { ShoePlaceholder } from "@/components/Logo";
+import { SafeImg } from "@/components/SafeImg";
 import { categoryPath, productPath } from "@/lib/urls";
 import { productTitle } from "@/lib/seo";
 
@@ -182,7 +183,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
             ) : shown.type === "video" ? (
               <video src={shown.url} controls playsInline muted />
             ) : (
-              <img src={shown.url} alt={`${name} in ${colour.color}`} />
+              <SafeImg src={shown.url} alt={`${name} in ${colour.color}`} />
             )}
           </div>
           {media.length > 1 && (
@@ -196,7 +197,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
                   aria-label={`Photo ${i + 1}`}
                   onClick={() => setMediaIndex(i)}
                 >
-                  {m.type === "video" ? <span>▶</span> : <img src={m.url} alt="" />}
+                  {m.type === "video" ? <span>▶</span> : <SafeImg src={m.url} alt="" fallback={<span />} />}
                 </button>
               ))}
             </div>

@@ -3,6 +3,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useApi } from "@/lib/useApi";
+import { LoadError } from "@/components/LoadError";
 import type { Filters, ProductList } from "@/lib/types";
 import { ProductCard, ProductGridSkeleton } from "@/components/ProductCard";
 import { categoryPath } from "@/lib/urls";
@@ -32,7 +33,7 @@ export function ShopView({ fixedCategory }: { fixedCategory?: string } = {}) {
   }
   if (fixedCategory) current.category = fixedCategory;
   const query = new URLSearchParams({ ...current, limit: "24" }).toString();
-  const { data, error, loading } = useApi<ProductList>(`/public/products?${query}`);
+  const { data, error, loading, reload } = useApi<ProductList>(`/public/products?${query}`);
   const { data: filters } = useApi<Filters>("/public/filters");
 
   // A chosen category has its own page; everything else stays in the query.
@@ -190,7 +191,7 @@ export function ShopView({ fixedCategory }: { fixedCategory?: string } = {}) {
 
         <div>
           {loading && <ProductGridSkeleton />}
-          {error && <p className="notice">{error}</p>}
+          {error && <LoadError message={error} onRetry={reload} />}
           {data && data.items.length === 0 && (
             <div className="empty">
               <p>No products match these filters.</p>

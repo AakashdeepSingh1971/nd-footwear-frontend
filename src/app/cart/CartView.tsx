@@ -17,6 +17,7 @@ import {
   MAX_QTY,
 } from "@/lib/store";
 import { ShoePlaceholder } from "@/components/Logo";
+import { SafeImg } from "@/components/SafeImg";
 import { legacyProductPath } from "@/lib/urls";
 
 type Placed = { order: Order; whatsapp_url: string };
@@ -80,7 +81,7 @@ export function CartView() {
               <div key={key} className={`cart-item${gone ? " unavailable" : ""}${!item.size && triedOrder ? " needs-size" : ""}`}>
                 {/* The old address works for every product and moves to its own page when there is one. */}
                 <Link href={legacyProductPath(item.group_id)} className="thumb-img">
-                  {item.image ? <img src={item.image} alt={item.name} /> : <ShoePlaceholder />}
+                  {item.image ? <SafeImg src={item.image} alt={item.name} /> : <ShoePlaceholder />}
                 </Link>
                 <div>
                   <h3>{item.name}</h3>

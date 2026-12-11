@@ -237,6 +237,8 @@ a.poster:focus-visible { outline-offset: 3px; }
 .empty { text-align: center; padding: 48px 16px; color: var(--muted); display: grid; gap: 12px; justify-items: center; }
 .notice { padding: 14px 16px; border-radius: var(--radius); background: #fdf3f0; color: var(--sold); border: 1px solid #f1d5cd; }
 .notice-ok { background: #eef7f1; color: #1c6b3d; border-color: #cfe6d7; }
+.load-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.load-error .btn { min-height: 44px; }
 .notice-info { background: var(--gold-soft); color: var(--fg); border-color: var(--line); }
 
 /* ---- Product page ---- */
