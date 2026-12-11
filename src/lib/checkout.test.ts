@@ -34,3 +34,8 @@ test("line1 and city are required", () => {
   assert.equal(fieldError("city", ""), "Enter your city.");
   assert.equal(fieldError("city", "Gurugram"), null);
 });
+
+test("phone with too many digits or letters is rejected", () => {
+  assert.equal(fieldError("phone", "98765432101"), PHONE);
+  assert.equal(fieldError("phone", "phone"), PHONE);
+});

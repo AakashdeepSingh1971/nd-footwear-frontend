@@ -16,3 +16,8 @@ test("rupees is empty for missing values", () => {
   assert.equal(rupees(null), "");
   assert.equal(rupees(undefined), "");
 });
+
+test("rupees handles zero and large amounts", () => {
+  assert.equal(rupees(0), "₹0");
+  assert.equal(rupees(125000), "₹1,25,000");
+});
