@@ -3,6 +3,13 @@ import type { Colour, ProductDetail } from "./types";
 import { priceLabel } from "./format";
 import { sizeListText } from "./sizes";
 
+/**
+ * Link-preview fields every page shares. Next replaces a parent's openGraph
+ * object instead of merging it, so each page spreads this into its own.
+ */
+export const siteImage = { url: "/og.png", width: 1200, height: 630, alt: "N.D. Footwear, comfortable footwear in Gurugram" };
+export const baseOpenGraph = { siteName: "N.D. Footwear", type: "website" as const, locale: "en_IN", images: [siteImage] };
+
 /** e.g. "KATS SUPREME-18 Purple – Child Sports Shoes" */
 export function productTitle(product: Pick<ProductDetail, "name" | "category">, colour: Pick<Colour, "name" | "color">): string {
   return [`${colour.name || product.name} ${colour.color}`.trim(), product.category].filter(Boolean).join(" – ");
