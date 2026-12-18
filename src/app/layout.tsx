@@ -6,14 +6,16 @@ import { Footer } from "@/components/Footer";
 import { BrandRow } from "@/components/BrandCarousel";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { baseOpenGraph } from "@/lib/seo";
-import { storeInfo } from "@/lib/build-data";
+import { allCards, storeInfo } from "@/lib/build-data";
+import { maxPercentOff } from "@/lib/deals";
+import { AnnounceBar } from "@/components/AnnounceBar";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const head = Archivo({
   variable: "--font-head",
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["600", "700", "800", "900"],
 });
 
 const text = Inter({
@@ -43,13 +45,13 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#121417" },
+    { media: "(prefers-color-scheme: dark)", color: "#171513" },
   ],
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Store details are built into every page, so the footer never waits on the API.
-  const store = await storeInfo();
+  const [store, cards] = await Promise.all([storeInfo(), allCards()]);
   return (
     // suppressHydrationWarning: THEME_SCRIPT sets data-theme before React loads.
     <html lang="en" className={`${head.variable} ${text.variable}`} suppressHydrationWarning>
@@ -58,6 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="theme" strategy="beforeInteractive">
           {THEME_SCRIPT}
         </Script>
+        <AnnounceBar maxOff={maxPercentOff(cards)} />
         <Header />
         <main>{children}</main>
         {/* Above the footer on every page. */}

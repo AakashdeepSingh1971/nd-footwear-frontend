@@ -1,9 +1,15 @@
 import type { AgeGroup, ProductCard } from "./types";
+import { rupees } from "./format.ts";
 
 export type Chip = { key: string; label: string };
 
 // Filters a shopper can remove one by one, in the order they show.
-const CHIP_KEYS = ["category", "tag", "age", "size", "q"] as const;
+const CHIP_KEYS = ["category", "tag", "age", "size", "q", "max_price"] as const;
+
+/** A max price from the address, kept only when it is a positive whole number. */
+export function cleanMaxPrice(value: string | null): string | null {
+  return value && /^[1-9]\d{0,6}$/.test(value.trim()) ? value.trim() : null;
+}
 
 /**
  * The removable chips for the filters chosen in the address. Page and sort are
@@ -15,7 +21,10 @@ export function activeChips(params: URLSearchParams, fixedCategory?: string, age
     const value = params.get(key)?.trim();
     if (!value) continue;
     if (key === "category" && fixedCategory) continue;
-    if (key === "size") chips.push({ key, label: `Size ${value}` });
+    if (key === "max_price") {
+      const max = cleanMaxPrice(value);
+      if (max) chips.push({ key, label: `${rupees(Number(max))} and under` });
+    } else if (key === "size") chips.push({ key, label: `Size ${value}` });
     else if (key === "age") chips.push({ key, label: `Age ${ages.find((a) => a.id === value)?.label ?? value}` });
     else if (key === "q") chips.push({ key, label: `Search: ${value}` });
     else chips.push({ key, label: value });

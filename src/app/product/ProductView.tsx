@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useApi } from "@/lib/useApi";
 import type { Colour, ProductDetail, Size, StoreInfo } from "@/lib/types";
-import { percentOff, priceLabel, rupees, waLink } from "@/lib/format";
+import { percentOff, priceLabel, rupees, savings, waLink } from "@/lib/format";
 import { addToCart, MAX_QTY } from "@/lib/store";
 import { ShoePlaceholder } from "@/components/Logo";
 import { SafeImg } from "@/components/SafeImg";
@@ -140,6 +140,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
   // No size chosen: the cheapest size range's price and its own MRP.
   const mrp = selected ? selected.mrp : colour.price_min_mrp;
   const off = percentOff(price, mrp);
+  const saved = savings(price, mrp);
 
   useEffect(() => {
     document.title = `${productTitle(product, colour)} | N.D. Footwear`;
@@ -233,6 +234,11 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
                 )}
               </div>
             )}
+            {off && (
+              <span className="card-off gallery-off" aria-hidden="true">
+                {off}% OFF
+              </span>
+            )}
             {media.length > 1 && (
               <span className="gallery-count" aria-hidden="true">
                 {Math.min(mediaIndex, media.length - 1) + 1} / {media.length}
@@ -259,17 +265,17 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
 
         <div className="info">
           <div className="info-head">
-            {product.tags.length > 0 && <p className="info-tags">{product.tags.join(" · ")}</p>}
+            <p className="info-tags">{[product.brand, product.category, ...product.tags].filter(Boolean).join(" · ")}</p>
             <h1>{groupName || name}</h1>
             {groupName && <p className="product-article">Article {name}</p>}
-            <p className="muted">{[product.brand, product.category].filter(Boolean).join(" · ")}</p>
           </div>
           <div className="price">
             <b>{selected ? rupees(selected.price) : priceLabel(colour.price_min, colour.price_max)}</b>
             {mrp && price !== null && mrp > price && (
               <s>MRP {selected ? rupees(mrp) : priceLabel(colour.mrp_min, colour.mrp_max)}</s>
             )}
-            {off && <em>{off}% off</em>}
+            {off && <span className="sr-only">{off}% off</span>}
+            {saved && <span className="save">You save {rupees(saved)}</span>}
           </div>
 
           {product.colors.length > 1 && (
@@ -279,7 +285,7 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
                   Colour: <strong>{colour.color}</strong>
                 </span>
               </div>
-              {/* Round swatches; a two-tone shoe is split diagonally. A name the table can't read shows the photo. */}
+              {/* Small square photos of each colour; a colour without a photo shows its colour fill instead. */}
               <div className="swatches">
                 {product.colors.map((c, i) => {
                   const img = c.media.find((m) => m.type === "image")?.url;
@@ -294,12 +300,12 @@ function Picker({ product, whatsapp }: { product: ProductDetail; whatsapp: strin
                       title={c.in_stock ? c.color : `${c.color} (sold out)`}
                       onClick={() => chooseColour(i)}
                     >
-                      {colours ? (
-                        <span className="swatch-fill" style={{ background: swatchBackground(colours) }} />
-                      ) : img ? (
+                      {img ? (
                         <span className="swatch-fill swatch-photo">
                           <SafeImg src={img} alt="" fallback={<span />} />
                         </span>
+                      ) : colours ? (
+                        <span className="swatch-fill" style={{ background: swatchBackground(colours) }} />
                       ) : (
                         <span className="swatch-fill" />
                       )}

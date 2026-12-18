@@ -21,3 +21,10 @@ export function percentOff(price: number | null, mrp: number | null): number | n
 export function waLink(number: string, text: string): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
+
+/** Rupees saved against the MRP, or null when there is no saving. */
+export function savings(price: number | null, mrp: number | null): number | null {
+  if (price === null || mrp === null) return null;
+  const saved = Math.round(mrp - price);
+  return saved > 0 ? saved : null;
+}

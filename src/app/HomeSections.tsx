@@ -64,9 +64,9 @@ export function ProductRail({
   );
 }
 
-/** Category tiles: one row to swipe on phones, wrapping rows on wide screens. */
 /**
- * Categories as photo tiles, grouped Kids / Men / Women. `covers` (one photo and
+ * "Who's it for?": Kids, Men and Women as equal photo tiles that switch the
+ * category list below ("More" is a small text button). `covers` (one photo and
  * a style count per category) is made at build time from the product list.
  */
 export function CategoryTiles({ initial, covers = {} }: { initial?: Filters; covers?: Record<string, CategoryCover> }) {
@@ -79,18 +79,29 @@ export function CategoryTiles({ initial, covers = {} }: { initial?: Filters; cov
     <section className="section cats" aria-labelledby="cats-title">
       <div className="wrap">
         <div className="section-head">
-          <h2 id="cats-title">Shop by category</h2>
+          <h2 id="cats-title">Who&apos;s it for?</h2>
           <Link href="/shop/" className="section-link">
             View all
           </Link>
         </div>
         {groups.length > 1 && (
-          <div className="seg" role="group" aria-label="Who it's for">
-            {groups.map((g) => (
-              <button key={g.label} type="button" className="seg-btn" aria-pressed={g === active} onClick={() => setChosen(g.label)}>
-                {g.label}
-              </button>
-            ))}
+          <div className="who" role="group" aria-label="Who it's for">
+            {groups.map((g) => {
+              const photo = g.items.map((c) => covers[c.value]?.image).find(Boolean);
+              if (g.label === "More") {
+                return (
+                  <button key={g.label} type="button" className="who-more" aria-pressed={g === active} onClick={() => setChosen(g.label)}>
+                    More categories
+                  </button>
+                );
+              }
+              return (
+                <button key={g.label} type="button" className="who-tile" aria-pressed={g === active} onClick={() => setChosen(g.label)}>
+                  {photo && <SafeImg src={photo} alt="" loading="lazy" width={240} height={240} />}
+                  <span>{g.label}</span>
+                </button>
+              );
+            })}
           </div>
         )}
         <ul className="cat-grid" key={active.label}>

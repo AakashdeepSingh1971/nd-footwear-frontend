@@ -24,7 +24,12 @@ export function ProductCard({ product, eager = false, hideTag }: { product: Card
           ) : (
             <ShoePlaceholder />
           )}
-          {tag && <span className="card-tag">{tag}</span>}
+          {off && (
+            <span className="card-off">
+              {off}% OFF<span className="sr-only">, </span>
+            </span>
+          )}
+          {tag && product.in_stock && <span className="card-tag">{tag}</span>}
           {!product.in_stock && <span className="card-tag card-tag-out">Out of stock</span>}
         </div>
         <div className="card-body">
@@ -37,7 +42,6 @@ export function ProductCard({ product, eager = false, hideTag }: { product: Card
                 {priceLabel(product.mrp_min, product.mrp_max)}
               </s>
             )}
-            {off && <em>{off}% off</em>}
           </p>
           <p className="card-meta">
             {own?.color}

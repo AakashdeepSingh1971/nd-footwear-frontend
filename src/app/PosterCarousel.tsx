@@ -35,7 +35,8 @@ function move(track: HTMLElement, step: 1 | -1) {
 }
 
 /** Posters the owner adds in the admin app (Website Posters). Nothing is shown if there are none. */
-export function PosterCarousel({ initial }: { initial?: { posters: Poster[] } }) {
+/** `eager`: load the first posters straight away (only when the carousel is at the top of the page). */
+export function PosterCarousel({ initial, eager = false }: { initial?: { posters: Poster[] }; eager?: boolean }) {
   const { data, loading } = useApi<{ posters: Poster[] }>("/public/posters", { initial });
   const posters = data?.posters || [];
   const track = useRef<HTMLDivElement>(null);
@@ -116,8 +117,8 @@ export function PosterCarousel({ initial }: { initial?: { posters: Poster[] } })
                 alt={p.title}
                 width={p.width}
                 height={p.height}
-                loading={i < 3 ? "eager" : "lazy"}
-                fetchPriority={i === 0 ? "high" : undefined}
+                loading={eager && i < 3 ? "eager" : "lazy"}
+                fetchPriority={eager && i === 0 ? "high" : undefined}
               />
             </picture>
           );

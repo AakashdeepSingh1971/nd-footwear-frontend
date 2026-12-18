@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeChips, categoryCovers, groupCategories } from "./filters.ts";
+import { activeChips, categoryCovers, cleanMaxPrice, groupCategories } from "./filters.ts";
 import type { ProductCard } from "./types.ts";
 
 test("chips list chosen filters, but not the page or sort", () => {
@@ -71,4 +71,19 @@ test("categoryCovers picks the first in-stock photo per category and counts its 
 test("categoryCovers falls back to an out-of-stock photo, then to none", () => {
   assert.deepEqual(categoryCovers([card("Ladies Belly", "old.jpg", false)]), { "Ladies Belly": { image: "old.jpg", count: 1 } });
   assert.deepEqual(categoryCovers([card("Hawai chappal", null)]), { "Hawai chappal": { image: null, count: 1 } });
+});
+
+test("activeChips shows a max price as '₹N and under'", () => {
+  assert.deepEqual(activeChips(new URLSearchParams("max_price=499")), [{ key: "max_price", label: "₹499 and under" }]);
+});
+
+test("activeChips ignores a max price that is not a positive whole number", () => {
+  for (const v of ["abc", "-5", "0", "4.5"]) assert.deepEqual(activeChips(new URLSearchParams(`max_price=${v}`)), [], v);
+});
+
+test("cleanMaxPrice keeps positive whole numbers only", () => {
+  assert.equal(cleanMaxPrice("499"), "499");
+  assert.equal(cleanMaxPrice("abc"), null);
+  assert.equal(cleanMaxPrice("-5"), null);
+  assert.equal(cleanMaxPrice(null), null);
 });

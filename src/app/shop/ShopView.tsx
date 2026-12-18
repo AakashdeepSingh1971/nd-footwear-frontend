@@ -8,7 +8,7 @@ import { SortMenu } from "@/components/SortMenu";
 import type { Filters, ProductList } from "@/lib/types";
 import { ProductCard, ProductGridSkeleton } from "@/components/ProductCard";
 import { categoryPath, listPath } from "@/lib/urls";
-import { activeChips, groupCategories } from "@/lib/filters";
+import { activeChips, cleanMaxPrice, groupCategories } from "@/lib/filters";
 
 const SORTS = [
   { value: "featured", label: "Newest first" },
@@ -17,7 +17,7 @@ const SORTS = [
   { value: "top_selling", label: "Top selling" },
 ];
 
-const KEYS = ["category", "age", "tag", "size", "q", "sort", "page"] as const;
+const KEYS = ["category", "age", "tag", "size", "q", "max_price", "sort", "page"] as const;
 
 /**
  * Product list with filters. On a category page (/child-sports-shoes/) the
@@ -36,7 +36,7 @@ export function ShopView({
 
   const current: Record<string, string> = {};
   for (const k of KEYS) {
-    const v = params.get(k);
+    const v = k === "max_price" ? cleanMaxPrice(params.get(k)) : params.get(k);
     if (v) current[k] = v;
   }
   if (fixedCategory) current.category = fixedCategory;
@@ -107,7 +107,7 @@ export function ShopView({
     : current.tag || current.category || "All footwear";
   const page = Number(current.page || 1);
   const chips = activeChips(params, fixedCategory, filters?.ages);
-  const clearAll = () => update({ category: fixedCategory ?? null, tag: null, age: null, size: null, q: null });
+  const clearAll = () => update({ category: fixedCategory ?? null, tag: null, age: null, size: null, q: null, max_price: null });
   // The age filter shows once a children's category is chosen.
   const childCategory =
     !!current.category && !!filters?.age_categories?.some((c) => c.toLowerCase() === current.category.toLowerCase());

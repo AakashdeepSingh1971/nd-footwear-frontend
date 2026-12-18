@@ -1,4 +1,4 @@
-// The site's colours ("Clean Shelf"). globals.css holds the same values as CSS
+// The site's colours ("Bazaar Bold": red, saffron, near-black). globals.css holds the same values as CSS
 // variables; palette.test.ts checks the two agree and that text stays readable.
 export type Token =
   | "bg"
@@ -13,38 +13,44 @@ export type Token =
   | "on-accent"
   | "sale"
   | "ok"
-  | "warm";
+  | "warm"
+  | "deal"
+  | "on-deal";
 
 export const PALETTE: Record<"light" | "dark", Record<Token, string>> = {
   light: {
     bg: "#FFFFFF",
-    surface: "#F7F7F5",
-    "surface-2": "#EFEFEB",
-    tile: "#F3F3F0",
-    ink: "#111418",
-    muted: "#5B6170",
-    line: "#E4E4DF",
-    accent: "#2547D0",
-    "accent-hover": "#1D3AAE",
+    surface: "#FBF8F2",
+    "surface-2": "#F3EDE1",
+    tile: "#F4F2EE",
+    ink: "#141414",
+    muted: "#5E5A53",
+    line: "#E9E1D2",
+    accent: "#C8102E",
+    "accent-hover": "#A50D26",
     "on-accent": "#FFFFFF",
-    sale: "#C8102E",
+    sale: "#B00D27",
     ok: "#17733F",
-    warm: "#FAF6EF",
+    warm: "#FFF7E6",
+    deal: "#FFB703",
+    "on-deal": "#141414",
   },
   dark: {
-    bg: "#121417",
-    surface: "#1B1E23",
-    "surface-2": "#23272D",
-    tile: "#ECEBE7",
-    ink: "#ECEDEE",
-    muted: "#A3A8B0",
-    line: "#2C3138",
-    accent: "#8FA3F5",
-    "accent-hover": "#A9B9F8",
-    "on-accent": "#111418",
-    sale: "#F08A8A",
+    bg: "#171513",
+    surface: "#201E1B",
+    "surface-2": "#2A2724",
+    tile: "#EFEBE4",
+    ink: "#F3EFE8",
+    muted: "#B3ACA1",
+    line: "#36322D",
+    accent: "#F2707F",
+    "accent-hover": "#F58C98",
+    "on-accent": "#171513",
+    sale: "#F59A9A",
     ok: "#6FCF97",
-    warm: "#1E1C18",
+    warm: "#221D14",
+    deal: "#FFC23D",
+    "on-deal": "#141414",
   },
 };
 
@@ -61,9 +67,11 @@ export const PAIRS: [Token, Token][] = [
   ["on-accent", "accent-hover"],
   ["accent", "bg"],
   ["accent", "surface"],
+  ["accent", "warm"],
   ["sale", "bg"],
   ["sale", "surface"],
   ["ok", "bg"],
+  ["on-deal", "deal"],
 ];
 
 // Photo tiles stay light in both themes, so text on a tile is always dark.
